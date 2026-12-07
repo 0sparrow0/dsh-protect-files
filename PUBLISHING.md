@@ -18,6 +18,12 @@ dsh-protect-files/
 ├── cordis.patch.yml      # inserts the plugin row
 ├── locale/en.json        # card title + description (scope, risk, disclaimer)
 ├── locale/zh.json
+├── locale/ja.json        # one file per DSH language; the Host discovers
+├── locale/es.json        #   every <lang>.json sitting beside en.json
+├── locale/fr.json
+├── locale/de.json
+├── locale/ru.json
+├── locale/pt.json
 ├── icon.svg              # original artwork, < 256 KiB
 ├── README.md             # bilingual
 ├── PUBLISHING.md         # this file
@@ -188,7 +194,7 @@ Add that https URL in the DSH plugin market (Discover tab or index settings). It
 - [ ] `private` 已移除（走 npm 时）/ `private` removed for npm
 - [ ] `files` 覆盖全部运行时文件，`npm pack --dry-run` 已核对 / verified by pack
 - [ ] 图标为自有作品、`< 256 KiB`、可解码 / original artwork, decodable
-- [ ] `locale/*.json` 的 title/description 与实际功能一致，且**包含风险与免责声明** / includes risk + disclaimer
+- [ ] `locale/*.json` 的 title/description 与实际功能一致，且**包含风险与免责声明**，覆盖 DSH 全部八种语言（en/zh/ja/es/fr/de/ru/pt，文件名即语言 id）/ includes risk + disclaimer, covering all eight DSH languages (en/zh/ja/es/fr/de/ru/pt, the filename is the language id)
 - [ ] `LICENSE` 存在且与 `package.json` 的 `license` 一致 / matches manifest
 - [ ] README 中英双语，写清策略级防护、已知局限、免责声明 / bilingual, states limits and disclaimer
 - [ ] 三个探针全绿 / all three probes green

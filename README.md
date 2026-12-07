@@ -20,7 +20,7 @@
 2. **插件 → dsh-protect-files 卡片 → 详情页**：编辑器显示在描述下方、行列表上方。
 3. **插件 → 详情页 → 行 `dsh-protect-files` 标题（带 » 箭头）**：打开该行的配置页。
 
-界面跟随应用语言：中文环境显示中文，英文环境显示英文（目前提供中/英两套文案，其他语言回落到中文）。
+界面跟随应用语言：提供中文、英文、日语、西班牙语、法语、德语、俄语、葡萄牙语八套文案（即 DSH 自身支持的全部语言）；无法识别的语言回落到英文。
 
 打开后：**新建分组** → 起名（如 `shop-prod`）→ **添加路径**（手填绝对路径或点「浏览」选目录；`目录` 保护整棵子树，`文件` 保护单个文件）→ **保存**。字段是 live 字段，保存即时生效，无需重启。
 
@@ -125,7 +125,7 @@ Three entry points, all editing the same configuration:
 2. **Plugins → dsh-protect-files card → its page**: the editor renders under the description.
 3. **Plugins → page → row `dsh-protect-files` title (with the » arrow)**: opens that row's configuration page.
 
-The UI follows the app language: Chinese in a Chinese app, English in an English one (two locales ship today; anything else falls back to Chinese).
+The UI follows the app language: Chinese, English, Japanese, Spanish, French, German, Russian and Portuguese ship today — every language DSH itself supports — and anything unrecognised falls back to English.
 
 Then: **Add group** → name it (e.g. `shop-prod`) → **Add path** (type an absolute path or use **Browse**; `Directory` protects the whole subtree, `File` one file) → **Save**. Fields are live: saving applies immediately, no restart.
 

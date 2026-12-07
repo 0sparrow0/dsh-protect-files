@@ -170,20 +170,73 @@ const value = { enabled: true, guardShell: true, guardProfile: true, announce: t
   check('panel subscribe returns a disposer', typeof disposer === 'function')
   disposer()
 
-  // The UI follows the app language: Chinese by default, English for English apps,
-  // and anything untranslated falls back to Chinese.
+  // The UI follows the app language. DSH ships zh + en plus language packs for
+  // ja, es, fr, de, ru and pt; anything else falls back to English.
   check('zh locale resolves Chinese labels', injected.t('save') === '保存', injected.t('save'))
   check('zh locale names the settings entry', injected.t('nav') === '受保护路径', injected.t('nav'))
-  const enCtx = makeCtx(undefined, 'en-US')
+  const localized = [
+    ['en-US', 'save', 'Save'],
+    ['ja', 'revert', '元に戻す'],
+    ['es', 'save', 'Guardar'],
+    ['fr', 'save', 'Enregistrer'],
+    ['de', 'revert', 'Zurücksetzen'],
+    ['ru', 'save', 'Сохранить'],
+    ['pt', 'save', 'Salvar'],
+  ]
+  for (const [localeId, key, expected] of localized) {
+    const appCtx = makeCtx(undefined, localeId)
+    captured = {}
+    loadClient(makeWindow(), requireFn).apply(appCtx.ctx)
+    const appInjected = appCtx.slots.get('settings.section#dsh-protect-files').options.inject()
+    check(`${localeId} resolves that language`, appInjected.t(key) === expected, appInjected.t(key))
+  }
+  const unknownCtx = makeCtx(undefined, 'tr-TR')
   captured = {}
-  loadClient(makeWindow(), requireFn).apply(enCtx.ctx)
-  const enInjected = enCtx.slots.get('settings.section#dsh-protect-files').options.inject()
-  check('an English app resolves English labels', enInjected.t('save') === 'Save', enInjected.t('save'))
-  const frCtx = makeCtx(undefined, 'fr')
+  loadClient(makeWindow(), requireFn).apply(unknownCtx.ctx)
+  const unknownInjected = unknownCtx.slots.get('settings.section#dsh-protect-files').options.inject()
+  check('an unsupported app language falls back to English', unknownInjected.t('save') === 'Save', unknownInjected.t('save'))
+  const noLocaleCtx = makeCtx(undefined, null)
   captured = {}
-  loadClient(makeWindow(), requireFn).apply(frCtx.ctx)
-  const frInjected = frCtx.slots.get('settings.section#dsh-protect-files').options.inject()
-  check('an untranslated app falls back to Chinese', frInjected.t('save') === '保存', frInjected.t('save'))
+  loadClient(makeWindow(), requireFn).apply(noLocaleCtx.ctx)
+  const noLocaleInjected = noLocaleCtx.slots.get('settings.section#dsh-protect-files').options.inject()
+  check('an app that reports no locale defaults to English', noLocaleInjected.t('save') === 'Save', noLocaleInjected.t('save'))
+
+  // Dictionary parity: every shipped language carries exactly the same keys.
+  const dictIds = ['en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
+  const keysOf = (id) => {
+    const marker = `const ${id} = {`
+    const start = source.indexOf(marker)
+    if (start < 0) return undefined
+    let depth = 0
+    let end = -1
+    for (let i = start + marker.length - 1; i < source.length; i += 1) {
+      const ch = source[i]
+      if (ch === '{') depth += 1
+      else if (ch === '}') { depth -= 1; if (depth === 0) { end = i; break } }
+    }
+    if (end < 0) return undefined
+    return [...source.slice(start, end + 1).matchAll(/^ {6}([A-Za-z][A-Za-z0-9]*):/gm)].map(m => m[1]).sort()
+  }
+  const baseKeys = keysOf('en')
+  check('client ships a dictionary for every DSH language', Array.isArray(baseKeys) && dictIds.every(id => keysOf(id) !== undefined), dictIds.filter(id => keysOf(id) === undefined).join(',') || `${baseKeys?.length ?? 0} keys`)
+  check('every dictionary carries the same key set', dictIds.every(id => {
+    const keys = keysOf(id)
+    return Array.isArray(keys) && keys.length === baseKeys.length && keys.every((key, index) => key === baseKeys[index])
+  }), dictIds.map(id => `${id}:${keysOf(id)?.length ?? 0}`).join(' '))
+
+  // Metadata locale files: one per language, both fields filled.
+  const metaFiles = dictIds.map(id => join(here, '..', 'locale', `${id}.json`))
+  const metaOk = metaFiles.every((file) => {
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8'))
+      const meta = parsed?.meta
+      return typeof meta?.title === 'string' && meta.title.trim() !== ''
+        && typeof meta?.description === 'string' && meta.description.trim() !== ''
+    } catch {
+      return false
+    }
+  })
+  check('every language has a metadata locale file', metaOk, metaFiles.map(file => file.split(/[\\/]/u).pop()).join(','))
 }
 
 // 2. No configForms service at all.

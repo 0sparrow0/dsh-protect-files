@@ -79,7 +79,7 @@ Add dsh-protect-files: group-based protection for production config paths
 - **Repository**: https://github.com/0sparrow0/dsh-protect-files
 - **Category**: security
 - **License**: MIT
-- **Languages**: zh, en
+- **Languages**: zh, en, ja, es, fr, de, ru, pt — every language DSH itself supports
 
 ### What it does
 
@@ -112,8 +112,10 @@ through MCP, browser automation or processes outside DSH are not covered. A list
 of a parent directory can still show the protected directory's name; its contents
 are never returned. The plugin never changes file permissions or encryption.
 
-The plugin carries a full disclaimer and a "risks and limitations" section in its
-package description and README, in both Chinese and English.
+The plugin's page text, settings labels, and package description all ship in every language
+DSH supports (zh, en, ja, es, fr, de, ru, pt), and an unrecognised app language falls back
+to English. The risks and limitations section and the full disclaimer are translated in all
+eight, so the caveats are never left behind by the translation.
 
 ### Verification
 

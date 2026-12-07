@@ -108,24 +108,349 @@ window.__ModuleLoader__.load({
       risk: '风险与局限：这是策略级防护，不是操作系统隔离——用变量拼接路径的终端命令、符号链接/短路径等等价拼写、通配符展开、以及 MCP / 浏览器 / DSH 之外进程的访问都覆盖不到；终端输出里可能仍出现受保护目录的名字；关闭保护后这些路径立刻恢复可见；本插件不修改任何文件的权限或加密状态。',
       disclaimer: '免责声明：本插件按「现状」提供，不附带任何担保（含不侵权担保），使用风险由使用者自负。它不是安全产品、访问控制系统或 DLP 方案，不能替代操作系统权限管理与磁盘加密；对误拦、漏拦、配置过失以及因配置泄漏造成的任何直接或间接损失不承担责任。不同意者可立即停用并卸载。',
     }
-
-    const dictionaries = { zh, en, ja: en, es: en, fr: en, de: en, ru: en, pt: en }
+    const ja = {
+      nav: '保護されたパス',
+      title: '保護されたパス',
+      description: 'エージェントのツールは、以下のパスを読み取り・検索・書き込みできません。すべてのグループが同時に適用されます。',
+      masterOn: '保護は有効です',
+      masterOff: '保護は無効です',
+      groups: 'グループ',
+      empty: 'グループがまだありません。グループを作成し、エージェントに触れさせたくないディレクトリやファイルを追加してください。',
+      addGroup: 'グループを追加',
+      groupName: 'グループ名',
+      groupEnabled: 'グループを有効化',
+      removeGroup: 'グループを削除',
+      entries: '保護されたパス',
+      noEntries: 'このグループにはまだパスがありません。',
+      addEntry: 'パスを追加',
+      addDirectory: 'ディレクトリを追加',
+      pathPlaceholder: '絶対パス（例: D:\\projects\\shop\\config\\prod）',
+      kindDir: 'ディレクトリ',
+      kindFile: 'ファイル',
+      toggleKind: 'クリックでディレクトリとファイルを切り替え',
+      browse: '参照',
+      save: '保存',
+      revert: '元に戻す',
+      saving: '保存中',
+      saved: '保存しました',
+      saveFailed: 'ホストが変更を拒否しました。パスを確認してもう一度お試しください。',
+      unsaved: '保存されていない変更があります',
+      noChanges: '保存されていない変更はありません',
+      readOnly: 'このプロファイルは読み取り専用のため、設定を変更できません。',
+      unavailable: '実行中のプロファイルにこのプラグインの設定が登録されていません。プラグインでバンドルを有効にし、このページを再読み込みしてください。',
+      loading: '設定を読み込み中',
+      configMissing: 'このページは設定フォームを受け取れませんでした。「設定 → 保護されたパス」を開いてください。',
+      rowFormUnavailable: 'この行の設定フォームは実行中のクライアントに登録されていません。「設定 → 保護されたパス」を使用してください。',
+      unavailableDetail: '詳細',
+      pathsCount: '件のパス',
+      sourceHint: 'このプロファイルのプラグイン設定に保存され、変更はすぐに反映されます。',
+      note: '保護されたパスとその配下は読み取り・検索・書き込みできませんが、親ディレクトリは引き続き使用できます。一覧表示、glob、grep は動作し、保護された項目は結果から削除されます。シェルの一覧表示に保護されたディレクトリの名前が表示される場合がありますが、その内容は決して現れません。',
+      noteInstall: 'プロファイルのパッチファイルも保護されているため、ツール呼び出しで構成を書き換えてこの保護を無効にすることはできません。',
+      auditHint: '拒否された試行は DSH ホーム内の dsh-protect-files/audit.jsonl に追記されます。',
+      scope: '範囲：保護されたパスを指名・解決・書き込みするツール呼び出しは拒否されます。親ディレクトリは一覧表示・glob・grep に使用できます（保護された項目は結果から削除されます）。それを指名するシェルコマンドも拒否されます。プロファイルのパッチは保護され、拒否は監査ファイルに書き込まれます。',
+      risk: 'リスク：これはポリシー レベルの保護であり、オペレーティング システムの分離ではありません。変数からパスを組み立てるシェルコマンド、シンボリックリンクや短縮パスの表記、ワイルドカード展開、および MCP、ブラウザ自動化、DSH 外のプロセスによるアクセスは対象外です。一覧表示で保護されたディレクトリ名が表示される場合があります。保護をオフにするとこれらのパスは再び表示されます。プラグインはファイルのアクセス許可や暗号化を変更しません。',
+      disclaimer: '免責事項：本プラグインは「現状のまま」提供され、非侵害の保証を含め、いかなる保証も伴いません。これはセキュリティ製品、アクセス制御システム、DLP ソリューションではなく、OS のアクセス許可やディスク暗号化に代わるものではありません。過剰または過小なブロック、設定の選択、または設定の漏洩による直接的・間接的な損失について、作者は責任を負いません。同意できない場合はアンインストールしてください。',
+    }
+    const es = {
+      nav: 'Rutas protegidas',
+      title: 'Rutas protegidas',
+      description: 'Las herramientas del agente no pueden leer, buscar ni escribir en las rutas siguientes. Todos los grupos se aplican a la vez.',
+      masterOn: 'La protección está activada',
+      masterOff: 'La protección está desactivada',
+      groups: 'Grupos',
+      empty: 'Aún no hay grupos. Crea un grupo y luego añade los directorios y archivos que el agente no debe tocar.',
+      addGroup: 'Añadir grupo',
+      groupName: 'Nombre del grupo',
+      groupEnabled: 'Grupo activo',
+      removeGroup: 'Eliminar grupo',
+      entries: 'Rutas protegidas',
+      noEntries: 'Este grupo aún no tiene rutas.',
+      addEntry: 'Añadir ruta',
+      addDirectory: 'Añadir directorio',
+      pathPlaceholder: 'Ruta absoluta, por ejemplo D:\\projects\\shop\\config\\prod',
+      kindDir: 'Directorio',
+      kindFile: 'Archivo',
+      toggleKind: 'Haz clic para alternar entre directorio y archivo',
+      browse: 'Examinar',
+      save: 'Guardar',
+      revert: 'Revertir',
+      saving: 'Guardando',
+      saved: 'Guardado',
+      saveFailed: 'El host rechazó el cambio. Comprueba las rutas e inténtalo de nuevo.',
+      unsaved: 'Cambios sin guardar',
+      noChanges: 'No hay cambios sin guardar',
+      readOnly: 'Este perfil es de solo lectura, por lo que la configuración no se puede modificar.',
+      unavailable: 'La configuración de este plugin no está registrada en el perfil en ejecución. Activa el paquete en Plugins y recarga esta página.',
+      loading: 'Cargando configuración',
+      configMissing: 'Esta página no recibió ningún formulario de configuración. Abre Ajustes → Rutas protegidas.',
+      rowFormUnavailable: 'El formulario de configuración de esta fila no está registrado en el cliente en ejecución. Usa Ajustes → Rutas protegidas.',
+      unavailableDetail: 'Detalles',
+      pathsCount: 'rutas',
+      sourceHint: 'Se guarda en la configuración de plugins de este perfil; los cambios se aplican de inmediato.',
+      note: 'Las rutas protegidas y todo lo que contienen no se pueden leer, buscar ni escribir, pero sus directorios PADRE siguen siendo utilizables: el listado, glob y grep siguen funcionando, y las entradas protegidas se eliminan de esos resultados. Un listado de shell puede seguir mostrando el nombre del directorio protegido; su contenido nunca aparece.',
+      noteInstall: 'El archivo de parche del perfil también está protegido, por lo que una llamada de herramienta no puede reescribir la composición para desactivar esta protección.',
+      auditHint: 'Los intentos denegados se anexan a dsh-protect-files/audit.jsonl dentro de tu DSH home.',
+      scope: 'Alcance: se deniega toda llamada de herramienta que nombre, resuelva o escriba una ruta protegida; los directorios padre siguen utilizables para listar, glob y grep (las entradas protegidas se eliminan de los resultados); los comandos de shell que nombren una también se deniegan; el parche del perfil está protegido; las denegaciones se escriben en el archivo de auditoría.',
+      risk: 'Riesgo: protección a nivel de política, no aislamiento del sistema operativo. No se cubren los comandos de shell que ensamblan una ruta a partir de variables, las grafías por enlace simbólico o ruta corta, la expansión de comodines, ni el acceso mediante MCP, automatización del navegador o procesos fuera de DSH. Un listado puede seguir mostrando el nombre del directorio protegido; desactivar la protección hace que esas rutas vuelvan a ser visibles; el plugin nunca cambia los permisos de archivo ni el cifrado.',
+      disclaimer: 'Aviso legal: se ofrece TAL CUAL, sin garantía de ningún tipo, incluida la de no infracción. No es un producto de seguridad, un sistema de control de acceso ni una solución DLP, y no sustituye a los permisos del sistema operativo ni al cifrado de disco. El autor no se hace responsable de bloqueos excesivos o insuficientes, de las decisiones de configuración ni de cualquier pérdida directa o indirecta derivada de la exposición de la configuración. Desinstálalo si no estás de acuerdo.',
+    }
+    const fr = {
+      nav: 'Chemins protégés',
+      title: 'Chemins protégés',
+      description: 'Les outils de l’agent ne peuvent ni lire, ni rechercher, ni écrire dans les chemins ci-dessous. Tous les groupes s’appliquent en même temps.',
+      masterOn: 'La protection est activée',
+      masterOff: 'La protection est désactivée',
+      groups: 'Groupes',
+      empty: 'Aucun groupe pour l’instant. Ajoutez un groupe, puis les répertoires et fichiers que l’agent ne doit pas toucher.',
+      addGroup: 'Ajouter un groupe',
+      groupName: 'Nom du groupe',
+      groupEnabled: 'Groupe actif',
+      removeGroup: 'Supprimer le groupe',
+      entries: 'Chemins protégés',
+      noEntries: 'Aucun chemin dans ce groupe pour l’instant.',
+      addEntry: 'Ajouter un chemin',
+      addDirectory: 'Ajouter un répertoire',
+      pathPlaceholder: 'Chemin absolu, par exemple D:\\projects\\shop\\config\\prod',
+      kindDir: 'Répertoire',
+      kindFile: 'Fichier',
+      toggleKind: 'Cliquez pour basculer entre répertoire et fichier',
+      browse: 'Parcourir',
+      save: 'Enregistrer',
+      revert: 'Annuler',
+      saving: 'Enregistrement',
+      saved: 'Enregistré',
+      saveFailed: 'L’hôte a refusé la modification. Vérifiez les chemins et réessayez.',
+      unsaved: 'Modifications non enregistrées',
+      noChanges: 'Aucune modification non enregistrée',
+      readOnly: 'Ce profil est en lecture seule, la configuration ne peut donc pas être modifiée.',
+      unavailable: 'La configuration de ce plugin n’est pas enregistrée dans le profil en cours d’exécution. Activez le bundle dans Plugins et rechargez cette page.',
+      loading: 'Chargement de la configuration',
+      configMissing: 'Cette page n’a reçu aucun formulaire de configuration. Ouvrez Paramètres → Chemins protégés.',
+      rowFormUnavailable: 'Le formulaire de configuration de cette ligne n’est pas enregistré dans le client en cours d’exécution. Utilisez Paramètres → Chemins protégés.',
+      unavailableDetail: 'Détails',
+      pathsCount: 'chemins',
+      sourceHint: 'Stocké dans la configuration des plugins de ce profil ; les modifications s’appliquent immédiatement.',
+      note: 'Les chemins protégés et tout ce qu’ils contiennent ne peuvent être lus, recherchés ni écrits, mais leurs répertoires PARENT restent utilisables : le listage, glob et grep fonctionnent toujours, et les entrées protégées sont retirées de ces résultats. Un listage shell peut encore afficher le nom du répertoire protégé ; son contenu n’apparaît jamais.',
+      noteInstall: 'Le fichier de patch du profil est également protégé, donc un appel d’outil ne peut pas réécrire la composition pour désactiver cette protection.',
+      auditHint: 'Les tentatives refusées sont ajoutées à dsh-protect-files/audit.jsonl dans votre DSH home.',
+      scope: 'Portée : tout appel d’outil qui nomme, résout ou écrit un chemin protégé est refusé ; les répertoires parents restent utilisables pour le listage, glob et grep (les entrées protégées sont retirées des résultats) ; les commandes shell qui en nomment un sont également refusées ; le patch du profil est protégé ; les refus sont écrits dans le fichier d’audit.',
+      risk: 'Risque : protection au niveau de la politique, pas une isolation du système d’exploitation. Ne sont pas couverts : les commandes shell qui assemblent un chemin à partir de variables, les écritures par lien symbolique ou chemin court, l’expansion des jokers, et l’accès via MCP, l’automatisation du navigateur ou des processus hors DSH. Un listage peut encore afficher le nom du répertoire protégé ; désactiver la protection rend ces chemins à nouveau visibles ; le plugin ne modifie jamais les permissions de fichiers ni le chiffrement.',
+      disclaimer: 'Avis de non-responsabilité : fourni EN L’ÉTAT, sans garantie d’aucune sorte, y compris l’absence de contrefaçon. Ce n’est pas un produit de sécurité, un système de contrôle d’accès ni une solution DLP, et il ne remplace pas les permissions du système d’exploitation ni le chiffrement du disque. L’auteur n’est pas responsable des blocages excessifs ou insuffisants, des choix de configuration, ni d’aucune perte directe ou indirecte résultant de la divulgation de la configuration. Désinstallez-le si vous n’êtes pas d’accord.',
+    }
+    const de = {
+      nav: 'Geschützte Pfade',
+      title: 'Geschützte Pfade',
+      description: 'Agenten-Werkzeuge dürfen die folgenden Pfade nicht lesen, durchsuchen oder schreiben. Alle Gruppen gelten gleichzeitig.',
+      masterOn: 'Schutz ist aktiv',
+      masterOff: 'Schutz ist inaktiv',
+      groups: 'Gruppen',
+      empty: 'Noch keine Gruppen. Legen Sie eine Gruppe an und fügen Sie dann die Verzeichnisse und Dateien hinzu, die der Agent nicht berühren darf.',
+      addGroup: 'Gruppe hinzufügen',
+      groupName: 'Gruppenname',
+      groupEnabled: 'Gruppe aktiv',
+      removeGroup: 'Gruppe entfernen',
+      entries: 'Geschützte Pfade',
+      noEntries: 'In dieser Gruppe gibt es noch keine Pfade.',
+      addEntry: 'Pfad hinzufügen',
+      addDirectory: 'Verzeichnis hinzufügen',
+      pathPlaceholder: 'Absoluter Pfad, zum Beispiel D:\\projects\\shop\\config\\prod',
+      kindDir: 'Verzeichnis',
+      kindFile: 'Datei',
+      toggleKind: 'Klicken, um zwischen Verzeichnis und Datei zu wechseln',
+      browse: 'Durchsuchen',
+      save: 'Speichern',
+      revert: 'Zurücksetzen',
+      saving: 'Speichern',
+      saved: 'Gespeichert',
+      saveFailed: 'Der Host hat die Änderung abgelehnt. Prüfen Sie die Pfade und versuchen Sie es erneut.',
+      unsaved: 'Nicht gespeicherte Änderungen',
+      noChanges: 'Keine nicht gespeicherten Änderungen',
+      readOnly: 'Dieses Profil ist schreibgeschützt, daher kann die Konfiguration nicht geändert werden.',
+      unavailable: 'Die Konfiguration dieses Plugins ist im laufenden Profil nicht registriert. Aktivieren Sie das Bundle unter Plugins und laden Sie diese Seite neu.',
+      loading: 'Konfiguration wird geladen',
+      configMissing: 'Diese Seite hat kein Konfigurationsformular erhalten. Öffnen Sie Einstellungen → Geschützte Pfade.',
+      rowFormUnavailable: 'Das Konfigurationsformular dieser Zeile ist im laufenden Client nicht registriert. Verwenden Sie Einstellungen → Geschützte Pfade.',
+      unavailableDetail: 'Details',
+      pathsCount: 'Pfade',
+      sourceHint: 'Wird in der Plugin-Konfiguration dieses Profils gespeichert; Änderungen greifen sofort.',
+      note: 'Die geschützten Pfade und alles darunter dürfen nicht gelesen, durchsucht oder geschrieben werden, aber ihre ÜBERGEORDNETEN Verzeichnisse bleiben nutzbar: Auflisten, glob und grep funktionieren weiterhin, und geschützte Einträge werden aus diesen Ergebnissen entfernt. Ein Shell-Listing kann den Namen des geschützten Verzeichnisses noch anzeigen; sein Inhalt erscheint nie.',
+      noteInstall: 'Die Patch-Datei des Profils ist ebenfalls geschützt, sodass ein Werkzeugaufruf die Zusammensetzung nicht umschreiben kann, um diesen Schutz zu deaktivieren.',
+      auditHint: 'Abgelehnte Versuche werden in dsh-protect-files/audit.jsonl in Ihrem DSH-Home protokolliert.',
+      scope: 'Umfang: Werkzeugaufrufe, die einen geschützten Pfad nennen, auflösen oder schreiben, werden abgelehnt; übergeordnete Verzeichnisse bleiben für Auflisten, glob und grep nutzbar (geschützte Einträge werden aus den Ergebnissen entfernt); Shell-Befehle, die einen nennen, werden ebenfalls abgelehnt; der Patch des Profils ist geschützt; Ablehnungen werden in die Audit-Datei geschrieben.',
+      risk: 'Risiko: Schutz auf Policy-Ebene, keine Betriebssystem-Isolierung. Nicht abgedeckt sind Shell-Befehle, die einen Pfad aus Variablen zusammensetzen, Symbol-Link- oder Kurzpfad-Schreibweisen, Platzhalter-Erweiterung sowie Zugriff über MCP, Browser-Automatisierung oder Prozesse außerhalb von DSH. Ein Listing kann den Namen des geschützten Verzeichnisses noch anzeigen; beim Ausschalten des Schutzes werden diese Pfade wieder sichtbar; das Plugin ändert niemals Dateiberechtigungen oder Verschlüsselung.',
+      disclaimer: 'Haftungsausschluss: WIRD WIE BESEHEN bereitgestellt, ohne jegliche Gewährleistung, einschließlich der Nichtverletzung von Rechten Dritter. Es ist kein Sicherheitsprodukt, kein Zugriffskontrollsystem und keine DLP-Lösung und ersetzt weder Betriebssystemberechtigungen noch Festplattenverschlüsselung. Der Autor haftet nicht für übermäßiges oder unzureichendes Blockieren, Konfigurationsentscheidungen oder direkte bzw. indirekte Verluste durch offengelegte Konfiguration. Deinstallieren Sie es, wenn Sie dem nicht zustimmen.',
+    }
+    const ru = {
+      nav: 'Защищённые пути',
+      title: 'Защищённые пути',
+      description: 'Инструменты агента не могут читать, искать или записывать указанные ниже пути. Все группы действуют одновременно.',
+      masterOn: 'Защита включена',
+      masterOff: 'Защита выключена',
+      groups: 'Группы',
+      empty: 'Групп пока нет. Создайте группу, затем добавьте каталоги и файлы, которые агент не должен трогать.',
+      addGroup: 'Добавить группу',
+      groupName: 'Имя группы',
+      groupEnabled: 'Группа активна',
+      removeGroup: 'Удалить группу',
+      entries: 'Защищённые пути',
+      noEntries: 'В этой группе пока нет путей.',
+      addEntry: 'Добавить путь',
+      addDirectory: 'Добавить каталог',
+      pathPlaceholder: 'Абсолютный путь, например D:\\projects\\shop\\config\\prod',
+      kindDir: 'Каталог',
+      kindFile: 'Файл',
+      toggleKind: 'Нажмите, чтобы переключить каталог или файл',
+      browse: 'Обзор',
+      save: 'Сохранить',
+      revert: 'Отменить',
+      saving: 'Сохранение',
+      saved: 'Сохранено',
+      saveFailed: 'Хост отклонил изменение. Проверьте пути и повторите попытку.',
+      unsaved: 'Несохранённые изменения',
+      noChanges: 'Несохранённых изменений нет',
+      readOnly: 'Этот профиль доступен только для чтения, поэтому конфигурацию изменить нельзя.',
+      unavailable: 'Конфигурация этого плагина не зарегистрирована в запущенном профиле. Включите пакет в разделе «Плагины» и перезагрузите страницу.',
+      loading: 'Загрузка конфигурации',
+      configMissing: 'Эта страница не получила форму конфигурации. Откройте «Настройки → Защищённые пути».',
+      rowFormUnavailable: 'Форма конфигурации этой строки не зарегистрирована в запущенном клиенте. Используйте «Настройки → Защищённые пути».',
+      unavailableDetail: 'Подробности',
+      pathsCount: 'путей',
+      sourceHint: 'Хранится в конфигурации плагинов этого профиля; изменения применяются сразу.',
+      note: 'Защищённые пути и всё внутри них нельзя читать, искать или записывать, но их РОДИТЕЛЬСКИЕ каталоги остаются доступны: список, glob и grep работают, а защищённые записи удаляются из этих результатов. В выводе оболочки может по-прежнему отображаться имя защищённого каталога; его содержимое никогда не появляется.',
+      noteInstall: 'Файл патча профиля также защищён, поэтому вызов инструмента не может переписать композицию и отключить эту защиту.',
+      auditHint: 'Отклонённые попытки добавляются в dsh-protect-files/audit.jsonl в вашем DSH home.',
+      scope: 'Область: вызовы инструментов, которые называют, разрешают или записывают защищённый путь, отклоняются; родительские каталоги остаются доступны для списка, glob и grep (защищённые записи удаляются из результатов); команды оболочки, называющие такой путь, тоже отклоняются; патч профиля защищён; отказы записываются в файл аудита.',
+      risk: 'Риск: защита на уровне политики, а не изоляция операционной системы. Не покрываются команды оболочки, собирающие путь из переменных, варианты написания через символические ссылки или короткие пути, раскрытие подстановочных знаков, а также доступ через MCP, автоматизацию браузера или процессы вне DSH. В списке может по-прежнему отображаться имя защищённого каталога; при выключении защиты эти пути снова становятся видимыми; плагин никогда не изменяет права доступа к файлам или шифрование.',
+      disclaimer: 'Отказ от ответственности: предоставляется «КАК ЕСТЬ», без каких-либо гарантий, включая гарантию отсутствия нарушения прав. Это не продукт безопасности, не система контроля доступа и не решение DLP, и он не заменяет разрешения операционной системы или шифрование диска. Автор не несёт ответственности за избыточную или недостаточную блокировку, решения по конфигурации, а также за любые прямые или косвенные потери из-за раскрытия конфигурации. Если вы не согласны, удалите плагин.',
+    }
+    const pt = {
+      nav: 'Caminhos protegidos',
+      title: 'Caminhos protegidos',
+      description: 'As ferramentas do agente não podem ler, pesquisar nem escrever nos caminhos abaixo. Todos os grupos são aplicados ao mesmo tempo.',
+      masterOn: 'A proteção está ativa',
+      masterOff: 'A proteção está desativada',
+      groups: 'Grupos',
+      empty: 'Ainda não há grupos. Crie um grupo e depois adicione os diretórios e arquivos que o agente não deve tocar.',
+      addGroup: 'Adicionar grupo',
+      groupName: 'Nome do grupo',
+      groupEnabled: 'Grupo ativo',
+      removeGroup: 'Remover grupo',
+      entries: 'Caminhos protegidos',
+      noEntries: 'Ainda não há caminhos neste grupo.',
+      addEntry: 'Adicionar caminho',
+      addDirectory: 'Adicionar diretório',
+      pathPlaceholder: 'Caminho absoluto, por exemplo D:\\projects\\shop\\config\\prod',
+      kindDir: 'Diretório',
+      kindFile: 'Arquivo',
+      toggleKind: 'Clique para alternar entre diretório e arquivo',
+      browse: 'Procurar',
+      save: 'Salvar',
+      revert: 'Reverter',
+      saving: 'Salvando',
+      saved: 'Salvo',
+      saveFailed: 'O host recusou a alteração. Verifique os caminhos e tente novamente.',
+      unsaved: 'Alterações não salvas',
+      noChanges: 'Nenhuma alteração não salva',
+      readOnly: 'Este perfil é somente leitura, portanto a configuração não pode ser alterada.',
+      unavailable: 'A configuração deste plugin não está registrada no perfil em execução. Ative o pacote em Plugins e recarregue esta página.',
+      loading: 'Carregando configuração',
+      configMissing: 'Esta página não recebeu nenhum formulário de configuração. Abra Configurações → Caminhos protegidos.',
+      rowFormUnavailable: 'O formulário de configuração desta linha não está registrado no cliente em execução. Use Configurações → Caminhos protegidos.',
+      unavailableDetail: 'Detalhes',
+      pathsCount: 'caminhos',
+      sourceHint: 'Armazenado na configuração de plugins deste perfil; as alterações são aplicadas imediatamente.',
+      note: 'Os caminhos protegidos e tudo abaixo deles não podem ser lidos, pesquisados nem escritos, mas seus diretórios PAIS continuam utilizáveis: a listagem, glob e grep continuam funcionando, e as entradas protegidas são removidas desses resultados. Uma listagem de shell pode ainda mostrar o nome do diretório protegido; seu conteúdo nunca aparece.',
+      noteInstall: 'O arquivo de patch do perfil também está protegido, então uma chamada de ferramenta não pode reescrever a composição para desativar esta proteção.',
+      auditHint: 'As tentativas negadas são anexadas a dsh-protect-files/audit.jsonl no seu DSH home.',
+      scope: 'Escopo: chamadas de ferramenta que nomeiam, resolvem ou escrevem um caminho protegido são negadas; os diretórios pais continuam utilizáveis para listar, glob e grep (as entradas protegidas são removidas dos resultados); comandos de shell que nomeiem um também são negados; o patch do perfil é protegido; as negações são gravadas no arquivo de auditoria.',
+      risk: 'Risco: proteção a nível de política, não isolamento do sistema operacional. Não estão cobertos comandos de shell que montam um caminho a partir de variáveis, grafias por link simbólico ou caminho curto, expansão de curingas, e acesso via MCP, automação de navegador ou processos fora do DSH. Uma listagem pode ainda mostrar o nome do diretório protegido; desativar a proteção torna esses caminhos visíveis novamente; o plugin nunca altera permissões de arquivo nem criptografia.',
+      disclaimer: 'Aviso legal: fornecido NO ESTADO EM QUE SE ENCONTRA, sem garantia de qualquer tipo, incluindo a de não violação. Não é um produto de segurança, um sistema de controle de acesso nem uma solução DLP, e não substitui as permissões do sistema operacional ou a criptografia de disco. O autor não se responsabiliza por bloqueios excessivos ou insuficientes, escolhas de configuração, nem por qualquer perda direta ou indireta decorrente da exposição da configuração. Desinstale se não concordar.',
+    }
 
     /**
-     * Active UI language. The plugin ships Chinese and English; anything else
-     * falls back to Chinese (the primary audience), English being chosen only
-     * when the app itself is an English one. Reading it through a module-level
-     * value lets non-React callers (nav labels) follow the locale too.
+     * DSH's built-in catalogue is zh + en, and the client ships language packs
+     * for ja, es, fr, de, ru and pt; English is the terminal fallback every
+     * other language resolves through. These dictionaries cover all eight, so
+     * the page follows whatever language the app is set to.
      */
-    let activeLocale = 'zh'
+    const dictionaries = { zh, en, ja, es, fr, de, ru, pt }
+
+    /** Language ids this plugin ships its own text for. */
+    const SUPPORTED_LOCALES = ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
+
+    /**
+     * Active UI language. Anything the plugin has no text for falls back to
+     * English — the same terminal fallback DSH itself uses, so an unsupported
+     * app language shows English rather than Chinese. Reading it through a
+     * module-level value lets the translate seat and the diagnostics agree.
+     */
+    let activeLocale = 'en'
     const resolveLocale = (id) => {
       const normalized = typeof id === 'string' ? id.toLowerCase() : ''
-      return normalized.startsWith('en') ? 'en' : 'zh'
+      const base = normalized.split('-')[0]
+      return SUPPORTED_LOCALES.includes(base) ? base : 'en'
     }
     const uiText = (key) => {
-      const dict = activeLocale === 'en' ? en : zh
-      return dict[key] ?? zh[key] ?? en[key] ?? key
+      const dict = dictionaries[activeLocale] ?? en
+      return dict[key] ?? en[key] ?? zh[key] ?? key
     }
+
+    /**
+     * Diagnostics for the rare path where the configuration form cannot be
+     * reached. They never reach an ordinary page, so they stay a small side
+     * table instead of another dozen keys in every dictionary.
+     */
+    const DIAG = {
+      zh: {
+        service: 'configForms 服务缺失：客户端设置服务没有挂载到本插件作用域',
+        describe: 'configForms.describe 不可用：读不到设置镜像',
+        namespace: (count, names) => `设置镜像里没有本插件的命名空间（共 ${count} 个：${names || '无'}）`,
+        namespaceUnavailable: (ns) => `命名空间 ${ns} 没有提供给当前客户端`,
+      },
+      en: {
+        service: 'configForms service missing: the client settings service is not attached to this plugin scope',
+        describe: 'configForms.describe unavailable: the settings mirror cannot be read',
+        namespace: (count, names) => `The settings mirror has no namespace for this plugin (${count} entries: ${names || 'none'})`,
+        namespaceUnavailable: (ns) => `Namespace ${ns} is not served to this client`,
+      },
+      ja: {
+        service: 'configForms サービスが見つかりません：クライアント設定サービスがこのプラグインスコープに接続されていません',
+        describe: 'configForms.describe を利用できません：設定ミラーを読み取れません',
+        namespace: (count, names) => `設定ミラーにこのプラグインの名前空間がありません（全 ${count} 件：${names || 'なし'}）`,
+        namespaceUnavailable: (ns) => `名前空間 ${ns} はこのクライアントに提供されていません`,
+      },
+      es: {
+        service: 'Falta el servicio configForms: el servicio de configuración del cliente no está adjunto al ámbito de este plugin',
+        describe: 'configForms.describe no disponible: no se puede leer el espejo de configuración',
+        namespace: (count, names) => `El espejo de configuración no tiene ningún espacio de nombres para este plugin (${count} entradas: ${names || 'ninguna'})`,
+        namespaceUnavailable: (ns) => `El espacio de nombres ${ns} no se sirve a este cliente`,
+      },
+      fr: {
+        service: 'Service configForms absent : le service de configuration du client n’est pas rattaché à la portée de ce plugin',
+        describe: 'configForms.describe indisponible : le miroir de configuration est illisible',
+        namespace: (count, names) => `Le miroir de configuration n’a aucun espace de noms pour ce plugin (${count} entrées : ${names || 'aucune'})`,
+        namespaceUnavailable: (ns) => `L’espace de noms ${ns} n’est pas fourni à ce client`,
+      },
+      de: {
+        service: 'configForms-Dienst fehlt: Der Client-Einstellungsdienst ist nicht an diesen Plugin-Bereich angehängt',
+        describe: 'configForms.describe nicht verfügbar: Der Einstellungs-Spiegel ist nicht lesbar',
+        namespace: (count, names) => `Der Einstellungs-Spiegel enthält keinen Namensraum für dieses Plugin (${count} Einträge: ${names || 'keine'})`,
+        namespaceUnavailable: (ns) => `Namensraum ${ns} wird diesem Client nicht bereitgestellt`,
+      },
+      ru: {
+        service: 'Служба configForms отсутствует: служба настроек клиента не подключена к области этого плагина',
+        describe: 'configForms.describe недоступен: не удаётся прочитать зеркало настроек',
+        namespace: (count, names) => `В зеркале настроек нет пространства имён для этого плагина (всего ${count}: ${names || 'нет'})`,
+        namespaceUnavailable: (ns) => `Пространство имён ${ns} не предоставляется этому клиенту`,
+      },
+      pt: {
+        service: 'Serviço configForms ausente: o serviço de configuração do cliente não está anexado ao escopo deste plugin',
+        describe: 'configForms.describe indisponível: não é possível ler o espelho de configuração',
+        namespace: (count, names) => `O espelho de configuração não tem namespace para este plugin (${count} entradas: ${names || 'nenhuma'})`,
+        namespaceUnavailable: (ns) => `O namespace ${ns} não é servido a este cliente`,
+      },
+    }
+    const diagText = () => DIAG[activeLocale] ?? DIAG.en
 
     /**
      * Control colors. Interactive fills use a fixed accent because a theme's
@@ -697,13 +1022,13 @@ window.__ModuleLoader__.load({
         const bindForm = () => {
           const service = configForms()
           if (service === undefined) {
-            return { missing: 'configForms 服务缺失：客户端设置服务没有挂载到本插件作用域' }
+            return { missing: diagText().service }
           }
           let face
           try {
             face = service.describe()
           } catch {
-            return { missing: 'configForms.describe 不可用：读不到设置镜像' }
+            return { missing: diagText().describe }
           }
           const view = face?.getSnapshot?.()?.view
           const namespaces = Array.isArray(view?.namespaces) ? view.namespaces : []
@@ -724,7 +1049,7 @@ window.__ModuleLoader__.load({
               }
             }
             const seen = namespaces.map(row => row?.ns).filter(ns => typeof ns === 'string').slice(0, 10).join(' | ')
-            return { face, missing: `设置镜像里没有本插件的命名空间（共 ${namespaces.length} 个：${seen || '无'}）` }
+            return { face, missing: diagText().namespace(namespaces.length, seen) }
           }
           if (bound === undefined || bound.ns !== found.ns) {
             bound = { ns: found.ns, form: service.get(found.ns), face }
@@ -738,7 +1063,7 @@ window.__ModuleLoader__.load({
             if (boundNow.missing !== undefined) return { status: 'unavailable', reason: boundNow.missing }
             const snapshot = boundNow.form.getSnapshot()
             if (snapshot.status === 'unavailable') {
-              return { status: 'unavailable', reason: `命名空间 ${boundNow.ns} 没有提供给当前客户端` }
+              return { status: 'unavailable', reason: diagText().namespaceUnavailable(boundNow.ns) }
             }
             if (snapshot.status !== 'ready') {
               void boundNow.face?.ensure?.()
