@@ -34,6 +34,8 @@ window.__ModuleLoader__.load({
       groupName: 'Group name',
       groupEnabled: 'Group active',
       removeGroup: 'Remove group',
+      deleteConfirm: 'Delete',
+      deleteCancel: 'Cancel',
       entries: 'Protected paths',
       noEntries: 'No paths in this group yet.',
       addEntry: 'Add path',
@@ -48,6 +50,7 @@ window.__ModuleLoader__.load({
       saving: 'Saving',
       saved: 'Saved',
       saveFailed: 'The host refused the change. Check the paths and try again.',
+      saveMismatch: 'The save reported success, but the stored value still shows the old content: the write did not take effect.',
       unsaved: 'Unsaved changes',
       noChanges: 'No unsaved changes',
       readOnly: 'This profile is read-only, so the configuration cannot be changed.',
@@ -57,7 +60,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: 'This row\'s configuration form is not registered in the running client. Use Settings → Protected paths instead.',
       unavailableDetail: 'Details',
       pathsCount: 'paths',
-      sourceHint: 'Stored in this profile\'s plugin configuration; changes apply immediately.',
+      sourceHint: 'Stored in this profile’s plugin configuration; changes apply once you click Save.',
       note: 'The protected paths and everything under them may not be read, searched, or written, but their PARENT directories stay usable: listing, glob, and grep still work, and protected entries are removed from those results. A shell listing may still show the protected directory\'s name; its contents never appear.',
       noteInstall: 'The profile patch file is protected too, so a tool call cannot rewrite the composition and switch this protection off.',
       auditHint: 'Denied attempts are appended to dsh-protect-files/audit.jsonl inside your DSH home.',
@@ -77,6 +80,8 @@ window.__ModuleLoader__.load({
       groupName: '分组名称',
       groupEnabled: '分组生效',
       removeGroup: '删除分组',
+      deleteConfirm: '确认删除',
+      deleteCancel: '取消',
       entries: '受保护路径',
       noEntries: '这个分组还没有路径。',
       addEntry: '添加路径',
@@ -91,6 +96,7 @@ window.__ModuleLoader__.load({
       saving: '保存中',
       saved: '已保存',
       saveFailed: '宿主拒绝了这次修改。请检查路径后重试。',
+      saveMismatch: '保存返回成功，但读回的内容仍是旧的：写入没有生效。',
       unsaved: '有未保存的修改',
       noChanges: '没有未保存的修改',
       readOnly: '当前 profile 为只读，无法修改配置。',
@@ -100,7 +106,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: '这个行的配置表单没有在当前客户端注册，请改用「设置 → 受保护路径」。',
       unavailableDetail: '诊断信息',
       pathsCount: '条路径',
-      sourceHint: '配置保存在当前 profile 的插件设置里，保存后立即生效。',
+      sourceHint: '配置保存在当前 profile 的插件设置里，点击【保存】按钮后立即生效。',
       note: '受保护路径本身及其子目录的内容都不允许被读取、搜索或写入；但它的**父目录照常可用**：列目录、glob、grep 都能用，受保护的条目会从结果里被剔除。终端输出里可能仍看到受保护目录的**名字**，内容不会出现。',
       noteInstall: 'profile 的 patch 文件同样受保护，因此工具调用无法改写组合来关掉这层保护。',
       auditHint: '被拒绝的尝试会追加到 DSH 主目录下的 dsh-protect-files/audit.jsonl。',
@@ -120,6 +126,8 @@ window.__ModuleLoader__.load({
       groupName: 'グループ名',
       groupEnabled: 'グループを有効化',
       removeGroup: 'グループを削除',
+      deleteConfirm: '削除する',
+      deleteCancel: 'キャンセル',
       entries: '保護されたパス',
       noEntries: 'このグループにはまだパスがありません。',
       addEntry: 'パスを追加',
@@ -134,6 +142,7 @@ window.__ModuleLoader__.load({
       saving: '保存中',
       saved: '保存しました',
       saveFailed: 'ホストが変更を拒否しました。パスを確認してもう一度お試しください。',
+      saveMismatch: '保存は成功と返りましたが、読み戻した内容は古いままです：書き込みが反映されていません。',
       unsaved: '保存されていない変更があります',
       noChanges: '保存されていない変更はありません',
       readOnly: 'このプロファイルは読み取り専用のため、設定を変更できません。',
@@ -143,13 +152,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: 'この行の設定フォームは実行中のクライアントに登録されていません。「設定 → 保護されたパス」を使用してください。',
       unavailableDetail: '詳細',
       pathsCount: '件のパス',
-      sourceHint: 'このプロファイルのプラグイン設定に保存され、変更はすぐに反映されます。',
-      note: '保護されたパスとその配下は読み取り・検索・書き込みできませんが、親ディレクトリは引き続き使用できます。一覧表示、glob、grep は動作し、保護された項目は結果から削除されます。シェルの一覧表示に保護されたディレクトリの名前が表示される場合がありますが、その内容は決して現れません。',
-      noteInstall: 'プロファイルのパッチファイルも保護されているため、ツール呼び出しで構成を書き換えてこの保護を無効にすることはできません。',
-      auditHint: '拒否された試行は DSH ホーム内の dsh-protect-files/audit.jsonl に追記されます。',
-      scope: '範囲：保護されたパスを指名・解決・書き込みするツール呼び出しは拒否されます。親ディレクトリは一覧表示・glob・grep に使用できます（保護された項目は結果から削除されます）。それを指名するシェルコマンドも拒否されます。プロファイルのパッチは保護され、拒否は監査ファイルに書き込まれます。',
-      risk: 'リスク：これはポリシー レベルの保護であり、オペレーティング システムの分離ではありません。変数からパスを組み立てるシェルコマンド、シンボリックリンクや短縮パスの表記、ワイルドカード展開、および MCP、ブラウザ自動化、DSH 外のプロセスによるアクセスは対象外です。一覧表示で保護されたディレクトリ名が表示される場合があります。保護をオフにするとこれらのパスは再び表示されます。プラグインはファイルのアクセス許可や暗号化を変更しません。',
-      disclaimer: '免責事項：本プラグインは「現状のまま」提供され、非侵害の保証を含め、いかなる保証も伴いません。これはセキュリティ製品、アクセス制御システム、DLP ソリューションではなく、OS のアクセス許可やディスク暗号化に代わるものではありません。過剰または過小なブロック、設定の選択、または設定の漏洩による直接的・間接的な損失について、作者は責任を負いません。同意できない場合はアンインストールしてください。',
+      sourceHint: 'このプロファイルのプラグイン設定に保存されます。変更は「保存」をクリックすると有効になります。',
     }
     const es = {
       nav: 'Rutas protegidas',
@@ -163,6 +166,8 @@ window.__ModuleLoader__.load({
       groupName: 'Nombre del grupo',
       groupEnabled: 'Grupo activo',
       removeGroup: 'Eliminar grupo',
+      deleteConfirm: 'Eliminar',
+      deleteCancel: 'Cancelar',
       entries: 'Rutas protegidas',
       noEntries: 'Este grupo aún no tiene rutas.',
       addEntry: 'Añadir ruta',
@@ -177,6 +182,7 @@ window.__ModuleLoader__.load({
       saving: 'Guardando',
       saved: 'Guardado',
       saveFailed: 'El host rechazó el cambio. Comprueba las rutas e inténtalo de nuevo.',
+      saveMismatch: 'El guardado informó éxito, pero el valor almacenado sigue mostrando el contenido anterior: la escritura no surtió efecto.',
       unsaved: 'Cambios sin guardar',
       noChanges: 'No hay cambios sin guardar',
       readOnly: 'Este perfil es de solo lectura, por lo que la configuración no se puede modificar.',
@@ -186,13 +192,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: 'El formulario de configuración de esta fila no está registrado en el cliente en ejecución. Usa Ajustes → Rutas protegidas.',
       unavailableDetail: 'Detalles',
       pathsCount: 'rutas',
-      sourceHint: 'Se guarda en la configuración de plugins de este perfil; los cambios se aplican de inmediato.',
-      note: 'Las rutas protegidas y todo lo que contienen no se pueden leer, buscar ni escribir, pero sus directorios PADRE siguen siendo utilizables: el listado, glob y grep siguen funcionando, y las entradas protegidas se eliminan de esos resultados. Un listado de shell puede seguir mostrando el nombre del directorio protegido; su contenido nunca aparece.',
-      noteInstall: 'El archivo de parche del perfil también está protegido, por lo que una llamada de herramienta no puede reescribir la composición para desactivar esta protección.',
-      auditHint: 'Los intentos denegados se anexan a dsh-protect-files/audit.jsonl dentro de tu DSH home.',
-      scope: 'Alcance: se deniega toda llamada de herramienta que nombre, resuelva o escriba una ruta protegida; los directorios padre siguen utilizables para listar, glob y grep (las entradas protegidas se eliminan de los resultados); los comandos de shell que nombren una también se deniegan; el parche del perfil está protegido; las denegaciones se escriben en el archivo de auditoría.',
-      risk: 'Riesgo: protección a nivel de política, no aislamiento del sistema operativo. No se cubren los comandos de shell que ensamblan una ruta a partir de variables, las grafías por enlace simbólico o ruta corta, la expansión de comodines, ni el acceso mediante MCP, automatización del navegador o procesos fuera de DSH. Un listado puede seguir mostrando el nombre del directorio protegido; desactivar la protección hace que esas rutas vuelvan a ser visibles; el plugin nunca cambia los permisos de archivo ni el cifrado.',
-      disclaimer: 'Aviso legal: se ofrece TAL CUAL, sin garantía de ningún tipo, incluida la de no infracción. No es un producto de seguridad, un sistema de control de acceso ni una solución DLP, y no sustituye a los permisos del sistema operativo ni al cifrado de disco. El autor no se hace responsable de bloqueos excesivos o insuficientes, de las decisiones de configuración ni de cualquier pérdida directa o indirecta derivada de la exposición de la configuración. Desinstálalo si no estás de acuerdo.',
+      sourceHint: 'Se guarda en la configuración de plugins de este perfil; los cambios se aplican al pulsar Guardar.',
     }
     const fr = {
       nav: 'Chemins protégés',
@@ -206,6 +206,8 @@ window.__ModuleLoader__.load({
       groupName: 'Nom du groupe',
       groupEnabled: 'Groupe actif',
       removeGroup: 'Supprimer le groupe',
+      deleteConfirm: 'Supprimer',
+      deleteCancel: 'Annuler',
       entries: 'Chemins protégés',
       noEntries: 'Aucun chemin dans ce groupe pour l’instant.',
       addEntry: 'Ajouter un chemin',
@@ -220,6 +222,7 @@ window.__ModuleLoader__.load({
       saving: 'Enregistrement',
       saved: 'Enregistré',
       saveFailed: 'L’hôte a refusé la modification. Vérifiez les chemins et réessayez.',
+      saveMismatch: 'L’enregistrement a répondu succès, mais la valeur stockée affiche encore l’ancien contenu : l’écriture n’a pas pris effet.',
       unsaved: 'Modifications non enregistrées',
       noChanges: 'Aucune modification non enregistrée',
       readOnly: 'Ce profil est en lecture seule, la configuration ne peut donc pas être modifiée.',
@@ -229,13 +232,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: 'Le formulaire de configuration de cette ligne n’est pas enregistré dans le client en cours d’exécution. Utilisez Paramètres → Chemins protégés.',
       unavailableDetail: 'Détails',
       pathsCount: 'chemins',
-      sourceHint: 'Stocké dans la configuration des plugins de ce profil ; les modifications s’appliquent immédiatement.',
-      note: 'Les chemins protégés et tout ce qu’ils contiennent ne peuvent être lus, recherchés ni écrits, mais leurs répertoires PARENT restent utilisables : le listage, glob et grep fonctionnent toujours, et les entrées protégées sont retirées de ces résultats. Un listage shell peut encore afficher le nom du répertoire protégé ; son contenu n’apparaît jamais.',
-      noteInstall: 'Le fichier de patch du profil est également protégé, donc un appel d’outil ne peut pas réécrire la composition pour désactiver cette protection.',
-      auditHint: 'Les tentatives refusées sont ajoutées à dsh-protect-files/audit.jsonl dans votre DSH home.',
-      scope: 'Portée : tout appel d’outil qui nomme, résout ou écrit un chemin protégé est refusé ; les répertoires parents restent utilisables pour le listage, glob et grep (les entrées protégées sont retirées des résultats) ; les commandes shell qui en nomment un sont également refusées ; le patch du profil est protégé ; les refus sont écrits dans le fichier d’audit.',
-      risk: 'Risque : protection au niveau de la politique, pas une isolation du système d’exploitation. Ne sont pas couverts : les commandes shell qui assemblent un chemin à partir de variables, les écritures par lien symbolique ou chemin court, l’expansion des jokers, et l’accès via MCP, l’automatisation du navigateur ou des processus hors DSH. Un listage peut encore afficher le nom du répertoire protégé ; désactiver la protection rend ces chemins à nouveau visibles ; le plugin ne modifie jamais les permissions de fichiers ni le chiffrement.',
-      disclaimer: 'Avis de non-responsabilité : fourni EN L’ÉTAT, sans garantie d’aucune sorte, y compris l’absence de contrefaçon. Ce n’est pas un produit de sécurité, un système de contrôle d’accès ni une solution DLP, et il ne remplace pas les permissions du système d’exploitation ni le chiffrement du disque. L’auteur n’est pas responsable des blocages excessifs ou insuffisants, des choix de configuration, ni d’aucune perte directe ou indirecte résultant de la divulgation de la configuration. Désinstallez-le si vous n’êtes pas d’accord.',
+      sourceHint: 'Stocké dans la configuration des plugins de ce profil ; les modifications s’appliquent après un clic sur Enregistrer.',
     }
     const de = {
       nav: 'Geschützte Pfade',
@@ -249,6 +246,8 @@ window.__ModuleLoader__.load({
       groupName: 'Gruppenname',
       groupEnabled: 'Gruppe aktiv',
       removeGroup: 'Gruppe entfernen',
+      deleteConfirm: 'Löschen',
+      deleteCancel: 'Abbrechen',
       entries: 'Geschützte Pfade',
       noEntries: 'In dieser Gruppe gibt es noch keine Pfade.',
       addEntry: 'Pfad hinzufügen',
@@ -263,6 +262,7 @@ window.__ModuleLoader__.load({
       saving: 'Speichern',
       saved: 'Gespeichert',
       saveFailed: 'Der Host hat die Änderung abgelehnt. Prüfen Sie die Pfade und versuchen Sie es erneut.',
+      saveMismatch: 'Das Speichern meldete Erfolg, aber der gespeicherte Wert zeigt weiterhin den alten Inhalt: Die Schreiboperation hat nicht gewirkt.',
       unsaved: 'Nicht gespeicherte Änderungen',
       noChanges: 'Keine nicht gespeicherten Änderungen',
       readOnly: 'Dieses Profil ist schreibgeschützt, daher kann die Konfiguration nicht geändert werden.',
@@ -272,13 +272,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: 'Das Konfigurationsformular dieser Zeile ist im laufenden Client nicht registriert. Verwenden Sie Einstellungen → Geschützte Pfade.',
       unavailableDetail: 'Details',
       pathsCount: 'Pfade',
-      sourceHint: 'Wird in der Plugin-Konfiguration dieses Profils gespeichert; Änderungen greifen sofort.',
-      note: 'Die geschützten Pfade und alles darunter dürfen nicht gelesen, durchsucht oder geschrieben werden, aber ihre ÜBERGEORDNETEN Verzeichnisse bleiben nutzbar: Auflisten, glob und grep funktionieren weiterhin, und geschützte Einträge werden aus diesen Ergebnissen entfernt. Ein Shell-Listing kann den Namen des geschützten Verzeichnisses noch anzeigen; sein Inhalt erscheint nie.',
-      noteInstall: 'Die Patch-Datei des Profils ist ebenfalls geschützt, sodass ein Werkzeugaufruf die Zusammensetzung nicht umschreiben kann, um diesen Schutz zu deaktivieren.',
-      auditHint: 'Abgelehnte Versuche werden in dsh-protect-files/audit.jsonl in Ihrem DSH-Home protokolliert.',
-      scope: 'Umfang: Werkzeugaufrufe, die einen geschützten Pfad nennen, auflösen oder schreiben, werden abgelehnt; übergeordnete Verzeichnisse bleiben für Auflisten, glob und grep nutzbar (geschützte Einträge werden aus den Ergebnissen entfernt); Shell-Befehle, die einen nennen, werden ebenfalls abgelehnt; der Patch des Profils ist geschützt; Ablehnungen werden in die Audit-Datei geschrieben.',
-      risk: 'Risiko: Schutz auf Policy-Ebene, keine Betriebssystem-Isolierung. Nicht abgedeckt sind Shell-Befehle, die einen Pfad aus Variablen zusammensetzen, Symbol-Link- oder Kurzpfad-Schreibweisen, Platzhalter-Erweiterung sowie Zugriff über MCP, Browser-Automatisierung oder Prozesse außerhalb von DSH. Ein Listing kann den Namen des geschützten Verzeichnisses noch anzeigen; beim Ausschalten des Schutzes werden diese Pfade wieder sichtbar; das Plugin ändert niemals Dateiberechtigungen oder Verschlüsselung.',
-      disclaimer: 'Haftungsausschluss: WIRD WIE BESEHEN bereitgestellt, ohne jegliche Gewährleistung, einschließlich der Nichtverletzung von Rechten Dritter. Es ist kein Sicherheitsprodukt, kein Zugriffskontrollsystem und keine DLP-Lösung und ersetzt weder Betriebssystemberechtigungen noch Festplattenverschlüsselung. Der Autor haftet nicht für übermäßiges oder unzureichendes Blockieren, Konfigurationsentscheidungen oder direkte bzw. indirekte Verluste durch offengelegte Konfiguration. Deinstallieren Sie es, wenn Sie dem nicht zustimmen.',
+      sourceHint: 'Wird in der Plugin-Konfiguration dieses Profils gespeichert; Änderungen greifen nach einem Klick auf Speichern.',
     }
     const ru = {
       nav: 'Защищённые пути',
@@ -292,6 +286,8 @@ window.__ModuleLoader__.load({
       groupName: 'Имя группы',
       groupEnabled: 'Группа активна',
       removeGroup: 'Удалить группу',
+      deleteConfirm: 'Удалить',
+      deleteCancel: 'Отмена',
       entries: 'Защищённые пути',
       noEntries: 'В этой группе пока нет путей.',
       addEntry: 'Добавить путь',
@@ -306,6 +302,7 @@ window.__ModuleLoader__.load({
       saving: 'Сохранение',
       saved: 'Сохранено',
       saveFailed: 'Хост отклонил изменение. Проверьте пути и повторите попытку.',
+      saveMismatch: 'Сохранение вернуло успех, но считанное значение по-прежнему содержит старые данные: запись не применена.',
       unsaved: 'Несохранённые изменения',
       noChanges: 'Несохранённых изменений нет',
       readOnly: 'Этот профиль доступен только для чтения, поэтому конфигурацию изменить нельзя.',
@@ -315,13 +312,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: 'Форма конфигурации этой строки не зарегистрирована в запущенном клиенте. Используйте «Настройки → Защищённые пути».',
       unavailableDetail: 'Подробности',
       pathsCount: 'путей',
-      sourceHint: 'Хранится в конфигурации плагинов этого профиля; изменения применяются сразу.',
-      note: 'Защищённые пути и всё внутри них нельзя читать, искать или записывать, но их РОДИТЕЛЬСКИЕ каталоги остаются доступны: список, glob и grep работают, а защищённые записи удаляются из этих результатов. В выводе оболочки может по-прежнему отображаться имя защищённого каталога; его содержимое никогда не появляется.',
-      noteInstall: 'Файл патча профиля также защищён, поэтому вызов инструмента не может переписать композицию и отключить эту защиту.',
-      auditHint: 'Отклонённые попытки добавляются в dsh-protect-files/audit.jsonl в вашем DSH home.',
-      scope: 'Область: вызовы инструментов, которые называют, разрешают или записывают защищённый путь, отклоняются; родительские каталоги остаются доступны для списка, glob и grep (защищённые записи удаляются из результатов); команды оболочки, называющие такой путь, тоже отклоняются; патч профиля защищён; отказы записываются в файл аудита.',
-      risk: 'Риск: защита на уровне политики, а не изоляция операционной системы. Не покрываются команды оболочки, собирающие путь из переменных, варианты написания через символические ссылки или короткие пути, раскрытие подстановочных знаков, а также доступ через MCP, автоматизацию браузера или процессы вне DSH. В списке может по-прежнему отображаться имя защищённого каталога; при выключении защиты эти пути снова становятся видимыми; плагин никогда не изменяет права доступа к файлам или шифрование.',
-      disclaimer: 'Отказ от ответственности: предоставляется «КАК ЕСТЬ», без каких-либо гарантий, включая гарантию отсутствия нарушения прав. Это не продукт безопасности, не система контроля доступа и не решение DLP, и он не заменяет разрешения операционной системы или шифрование диска. Автор не несёт ответственности за избыточную или недостаточную блокировку, решения по конфигурации, а также за любые прямые или косвенные потери из-за раскрытия конфигурации. Если вы не согласны, удалите плагин.',
+      sourceHint: 'Хранится в конфигурации плагинов этого профиля; изменения применяются после нажатия «Сохранить».',
     }
     const pt = {
       nav: 'Caminhos protegidos',
@@ -335,6 +326,8 @@ window.__ModuleLoader__.load({
       groupName: 'Nome do grupo',
       groupEnabled: 'Grupo ativo',
       removeGroup: 'Remover grupo',
+      deleteConfirm: 'Excluir',
+      deleteCancel: 'Cancelar',
       entries: 'Caminhos protegidos',
       noEntries: 'Ainda não há caminhos neste grupo.',
       addEntry: 'Adicionar caminho',
@@ -349,6 +342,7 @@ window.__ModuleLoader__.load({
       saving: 'Salvando',
       saved: 'Salvo',
       saveFailed: 'O host recusou a alteração. Verifique os caminhos e tente novamente.',
+      saveMismatch: 'O salvamento informou sucesso, mas o valor armazenado ainda mostra o conteúdo antigo: a gravação não teve efeito.',
       unsaved: 'Alterações não salvas',
       noChanges: 'Nenhuma alteração não salva',
       readOnly: 'Este perfil é somente leitura, portanto a configuração não pode ser alterada.',
@@ -358,13 +352,7 @@ window.__ModuleLoader__.load({
       rowFormUnavailable: 'O formulário de configuração desta linha não está registrado no cliente em execução. Use Configurações → Caminhos protegidos.',
       unavailableDetail: 'Detalhes',
       pathsCount: 'caminhos',
-      sourceHint: 'Armazenado na configuração de plugins deste perfil; as alterações são aplicadas imediatamente.',
-      note: 'Os caminhos protegidos e tudo abaixo deles não podem ser lidos, pesquisados nem escritos, mas seus diretórios PAIS continuam utilizáveis: a listagem, glob e grep continuam funcionando, e as entradas protegidas são removidas desses resultados. Uma listagem de shell pode ainda mostrar o nome do diretório protegido; seu conteúdo nunca aparece.',
-      noteInstall: 'O arquivo de patch do perfil também está protegido, então uma chamada de ferramenta não pode reescrever a composição para desativar esta proteção.',
-      auditHint: 'As tentativas negadas são anexadas a dsh-protect-files/audit.jsonl no seu DSH home.',
-      scope: 'Escopo: chamadas de ferramenta que nomeiam, resolvem ou escrevem um caminho protegido são negadas; os diretórios pais continuam utilizáveis para listar, glob e grep (as entradas protegidas são removidas dos resultados); comandos de shell que nomeiem um também são negados; o patch do perfil é protegido; as negações são gravadas no arquivo de auditoria.',
-      risk: 'Risco: proteção a nível de política, não isolamento do sistema operacional. Não estão cobertos comandos de shell que montam um caminho a partir de variáveis, grafias por link simbólico ou caminho curto, expansão de curingas, e acesso via MCP, automação de navegador ou processos fora do DSH. Uma listagem pode ainda mostrar o nome do diretório protegido; desativar a proteção torna esses caminhos visíveis novamente; o plugin nunca altera permissões de arquivo nem criptografia.',
-      disclaimer: 'Aviso legal: fornecido NO ESTADO EM QUE SE ENCONTRA, sem garantia de qualquer tipo, incluindo a de não violação. Não é um produto de segurança, um sistema de controle de acesso nem uma solução DLP, e não substitui as permissões do sistema operacional ou a criptografia de disco. O autor não se responsabiliza por bloqueios excessivos ou insuficientes, escolhas de configuração, nem por qualquer perda direta ou indireta decorrente da exposição da configuração. Desinstale se não concordar.',
+      sourceHint: 'Armazenado na configuração de plugins deste perfil; as alterações são aplicadas ao clicar em Salvar.',
     }
 
     /**
@@ -385,6 +373,8 @@ window.__ModuleLoader__.load({
      * module-level value lets the translate seat and the diagnostics agree.
      */
     let activeLocale = 'en'
+    /** Re-mounts the settings row so the shell re-projects its name. */
+    let relabelSettingsSection = () => {}
     const resolveLocale = (id) => {
       const normalized = typeof id === 'string' ? id.toLowerCase() : ''
       const base = normalized.split('-')[0]
@@ -394,6 +384,16 @@ window.__ModuleLoader__.load({
       const dict = dictionaries[activeLocale] ?? en
       return dict[key] ?? en[key] ?? zh[key] ?? key
     }
+
+    /**
+     * Two-step delete rule. The first click only arms the target; the removal
+     * runs when the same target is clicked while armed. A stray click therefore
+     * cannot delete a group or a protected path. Pure so the headless probe can
+     * pin the rule without a DOM.
+     */
+    const confirmStep = (armed, target) => (
+      armed === target ? { armed: null, run: true } : { armed: target, run: false }
+    )
 
     /**
      * Diagnostics for the rare path where the configuration form cannot be
@@ -472,6 +472,15 @@ window.__ModuleLoader__.load({
       error: '#e5534b',
     }
 
+    /** The groups array a whole-array save intends to write, if that is what it is. */
+    function groupsFromOps(ops) {
+      if (!Array.isArray(ops) || ops.length !== 1) return undefined
+      const op = ops[0]
+      if (op?.op !== 'set') return undefined
+      if (!Array.isArray(op.path) || op.path.length !== 1 || op.path[0] !== 'groups') return undefined
+      return cloneGroups(op.value)
+    }
+
     /** Copy a value so drafts never mutate accepted config. */
     function cloneGroups(input) {
       const groups = Array.isArray(input) ? input : []
@@ -513,6 +522,8 @@ window.__ModuleLoader__.load({
         background: COLOR.nested, border: `1px solid ${COLOR.border}`,
       },
       addRow: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
+      /** Armed delete control: confirmation and cancel sit side by side. */
+      confirmRow: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' },
       input: {
         flex: '1 1 220px', minWidth: '160px', padding: '7px 9px', fontSize: '13px',
         color: COLOR.text, background: COLOR.surface, border: `1px solid ${COLOR.border}`, borderRadius: '8px',
@@ -621,10 +632,15 @@ window.__ModuleLoader__.load({
       const [draft, setDraft] = React.useState(null)
       const [status, setStatus] = React.useState('idle')
       const [pending, setPending] = React.useState({})
+      // Which destructive control is armed, e.g. "group:0" or "entry:0:2". A
+      // delete never happens on the first click: it arms the row, and only a
+      // second click on the confirmation button removes it.
+      const [confirming, setConfirming] = React.useState(null)
 
       React.useEffect(() => {
         setDraft(cloneGroups(accepted?.groups))
         setStatus('idle')
+        setConfirming(null)
       }, [revision])
 
       if (view !== 'page') return null
@@ -648,15 +664,23 @@ window.__ModuleLoader__.load({
         setGroups(groups.map((group, at) => (at === index ? { ...group, ...patch } : group)))
       }
 
+      /** Arm a destructive control, or run it when it is already armed. */
+      const requestDelete = (target, perform) => {
+        const step = confirmStep(confirming, target)
+        setConfirming(step.armed)
+        if (step.run) perform()
+      }
+
       const write = async (ops) => {
         setStatus('saving')
-        let ok = false
+        let result
         try {
-          ok = await form.mutate(ops)
+          result = await form.mutate(ops)
         } catch {
-          ok = false
+          result = false
         }
-        setStatus(ok ? 'saved' : 'failed')
+        if (result === 'reverted') setStatus('reverted')
+        else setStatus(result ? 'saved' : 'failed')
       }
 
       const toggleMaster = () => {
@@ -694,13 +718,33 @@ window.__ModuleLoader__.load({
             }),
             h('span', { key: 'text' }, t('groupEnabled')),
           ]),
-          h('button', {
-            key: 'remove',
-            type: 'button',
-            style: { ...styles.quiet, color: COLOR.error },
-            disabled,
-            onClick: () => setGroups(groups.filter((_item, at) => at !== index)),
-          }, t('removeGroup')),
+          confirming === `group:${index}`
+            ? h('div', { key: 'remove', style: styles.confirmRow }, [
+              h('button', {
+                key: 'yes',
+                type: 'button',
+                style: { ...styles.quiet, color: COLOR.error },
+                disabled,
+                onClick: () => requestDelete(`group:${index}`, () => {
+                  setGroups(groups.filter((_item, at) => at !== index))
+                }),
+              }, t('deleteConfirm')),
+              h('button', {
+                key: 'no',
+                type: 'button',
+                style: styles.quiet,
+                onClick: () => setConfirming(null),
+              }, t('deleteCancel')),
+            ])
+            : h('button', {
+              key: 'remove',
+              type: 'button',
+              style: { ...styles.quiet, color: COLOR.error },
+              disabled,
+              onClick: () => requestDelete(`group:${index}`, () => {
+                setGroups(groups.filter((_item, at) => at !== index))
+              }),
+            }, t('removeGroup')),
         ]),
         h('p', { key: 'label', style: styles.sectionLabel }, `${t('entries')} · ${group.entries.length}`),
         group.entries.length === 0
@@ -722,13 +766,33 @@ window.__ModuleLoader__.load({
               }),
             }),
             h('span', { key: 'kind', style: styles.badge }, entry.kind === 'file' ? t('kindFile') : t('kindDir')),
-            h('button', {
-              key: 'remove',
-              type: 'button',
-              style: { ...styles.quiet, color: COLOR.error },
-              disabled,
-              onClick: () => updateGroup(index, { entries: groups[index].entries.filter((_item, position) => position !== at) }),
-            }, '×'),
+            confirming === `entry:${index}:${at}`
+              ? h('div', { key: 'remove', style: styles.confirmRow }, [
+                h('button', {
+                  key: 'yes',
+                  type: 'button',
+                  style: { ...styles.quiet, color: COLOR.error },
+                  disabled,
+                  onClick: () => requestDelete(`entry:${index}:${at}`, () => {
+                    updateGroup(index, { entries: groups[index].entries.filter((_item, position) => position !== at) })
+                  }),
+                }, t('deleteConfirm')),
+                h('button', {
+                  key: 'no',
+                  type: 'button',
+                  style: styles.quiet,
+                  onClick: () => setConfirming(null),
+                }, t('deleteCancel')),
+              ])
+              : h('button', {
+                key: 'remove',
+                type: 'button',
+                style: { ...styles.quiet, color: COLOR.error },
+                disabled,
+                onClick: () => requestDelete(`entry:${index}:${at}`, () => {
+                  updateGroup(index, { entries: groups[index].entries.filter((_item, position) => position !== at) })
+                }),
+              }, '×'),
           ]))),
         h('div', { key: 'add', style: styles.addRow }, [
           h('input', {
@@ -790,9 +854,11 @@ window.__ModuleLoader__.load({
           ? t('saved')
           : status === 'failed'
             ? t('saveFailed')
-            : status === 'dirty'
-              ? t('unsaved')
-              : ''
+            : status === 'reverted'
+              ? t('saveMismatch')
+              : status === 'dirty'
+                ? t('unsaved')
+                : ''
 
       const totalPaths = groups.reduce((sum, group) => sum + group.entries.length, 0)
 
@@ -846,7 +912,7 @@ window.__ModuleLoader__.load({
           statusText.length > 0
             ? h('span', {
               key: 'status',
-              style: { ...styles.status, color: status === 'failed' ? COLOR.error : status === 'saved' ? COLOR.success : COLOR.muted },
+              style: { ...styles.status, color: status === 'failed' || status === 'reverted' ? COLOR.error : status === 'saved' ? COLOR.success : COLOR.muted },
             }, statusText)
             : null,
         ]),
@@ -906,12 +972,20 @@ window.__ModuleLoader__.load({
       const mutate = React.useCallback(async (ops) => {
         try {
           const ok = await api.save(ops)
-          if (ok) void reload()
-          return ok
+          if (!ok) return false
+          // Verify against what the Host now stores, not against what it
+          // answered: a save can be accepted while the stored section keeps the
+          // old content, and the page must not claim success in that case.
+          const expected = groupsFromOps(ops)
+          const next = await api.load()
+          if (alive.current) setState(next)
+          if (expected === undefined || next?.status !== 'ready') return true
+          const actual = cloneGroups(next.value?.groups)
+          return JSON.stringify(expected) === JSON.stringify(actual) ? true : 'reverted'
         } catch {
           return false
         }
-      }, [api, reload])
+      }, [api])
 
       if (state.status === 'unavailable') {
         return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } }, [
@@ -935,6 +1009,12 @@ window.__ModuleLoader__.load({
 
     return {
       inject: ['slots', 'locale'],
+      /**
+       * Pure rules exposed for the headless probe (test/client.probe.mjs). The
+       * probe has no DOM, so the delete-confirmation rule and the locale
+       * resolver are checked directly rather than through a simulated click.
+       */
+      __probe: { confirmStep, resolveLocale },
       apply(ctx) {
         const t = uiText
         ctx.effect(() => ctx.locale.register(NS, dictionaries), 'dsh-protect-files: dictionaries')
@@ -965,9 +1045,14 @@ window.__ModuleLoader__.load({
             const next = resolveLocale(readLocale())
             if (next === activeLocale) return
             activeLocale = next
-            // Nav labels are thunks re-read on projection, and the shell
-            // re-renders on its own locale change, so nothing must be
-            // re-registered here.
+            // The settings row name is projected by the shell from our
+            // registration, so it only refreshes when the ledger bumps: re-mount
+            // the section entries in the language now on screen.
+            try {
+              relabelSettingsSection()
+            } catch {
+              // Without a live section the name still refreshes on reopen.
+            }
           }), 'dsh-protect-files: locale tracking')
         }
 
@@ -1124,25 +1209,74 @@ window.__ModuleLoader__.load({
           inject: () => injected,
         }, SettingsPanel))
 
-        ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
-          id: 'dsh-protect-files',
-          order: 42,
-          label: () => t('nav'),
-          locale: NS,
-          inject: () => injected,
-        }, SettingsPanel))
+        // The settings sidebar row is the one surface whose text the SHELL
+        // projects: it caches `label` per registration and re-renders on its own
+        // ledger bump, so a thunk alone was not enough — switching language left
+        // the previous language's name on screen until something else bumped the
+        // ledger. Re-registering on a locale change bumps it for us.
+        let sectionDispose = null
+        let iconDispose = null
+        const mountSection = () => {
+          if (typeof sectionDispose === 'function') {
+            try { sectionDispose() } catch { /* the old registration is already gone */ }
+          }
+          sectionDispose = ctx.slots.register({
+            name: 'settings.section',
+            id: 'dsh-protect-files',
+            order: 42,
+            label: () => t('nav'),
+            locale: NS,
+            inject: () => injected,
+          }, SettingsPanel)
+        }
+        const mountIcon = () => {
+          if (typeof iconDispose === 'function') {
+            try { iconDispose() } catch { /* the old registration is already gone */ }
+          }
+          // The settings sidebar glyph is a SEPARATE slot addressed by the
+          // section id; without it the shell draws its own fallback glyph, which
+          // is why the row did not match this plugin's card icon.
+          iconDispose = ctx.slots.register({
+            name: 'settings.section.icon',
+            id: 'dsh-protect-files',
+            order: 42,
+            locale: NS,
+            inject: () => ({ t }),
+          }, SettingsNavIcon)
+        }
+        let sectionLive = false
+        let iconLive = false
 
-        // The settings sidebar glyph is a SEPARATE slot addressed by the section
-        // id; without it the shell draws its own fallback glyph, which is why the
-        // row did not match this plugin's card icon.
-        ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
-          name: 'settings.section.icon',
-          id: 'dsh-protect-files',
-          order: 42,
-          locale: NS,
-          inject: () => ({ t }),
-        }, SettingsNavIcon))
+        ctx.slots.inject('settings.section', () => {
+          sectionLive = true
+          mountSection()
+          return () => {
+            sectionLive = false
+            if (typeof sectionDispose === 'function') {
+              try { sectionDispose() } catch { /* already disposed */ }
+              sectionDispose = null
+            }
+          }
+        })
+
+        ctx.slots.inject('settings.section.icon', () => {
+          iconLive = true
+          mountIcon()
+          return () => {
+            iconLive = false
+            if (typeof iconDispose === 'function') {
+              try { iconDispose() } catch { /* already disposed */ }
+              iconDispose = null
+            }
+          }
+        })
+
+        // Re-mount both entries so the settings ledger bumps and the shell
+        // re-projects the row name in the language now on screen.
+        relabelSettingsSection = () => {
+          if (sectionLive) mountSection()
+          if (iconLive) mountIcon()
+        }
       },
     }
   },

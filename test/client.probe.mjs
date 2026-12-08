@@ -92,12 +92,17 @@ function makeConfigForms(options) {
 /** Fake plugin context with just what the client half touches. */
 function makeCtx(service, localeId = 'zh') {
   const slots = new Map()
+  const registers = { count: 0 }
+  const listeners = new Set()
+  let active = localeId
+  const snapshot = () => (active === null ? {} : { active, revision: 1 })
   const ctx = {
     locale: {
       bind: (ns) => (key, params) => `${ns}:${key}${params === undefined ? '' : `:${JSON.stringify(params)}`}`,
       register: () => () => {},
-      getLocale: () => (localeId === null ? {} : { active: localeId, revision: 1 }),
-      getSnapshot: () => (localeId === null ? {} : { active: localeId, revision: 1 }),
+      getLocale: snapshot,
+      getSnapshot: snapshot,
+      subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
     },
     slots: {
       inject(key, callback) {
@@ -105,6 +110,7 @@ function makeCtx(service, localeId = 'zh') {
         return () => {}
       },
       register(options, component) {
+        registers.count += 1
         slots.set(`${options.name}#${options.key ?? options.id ?? ''}`, { options, component })
         return () => {}
       },
@@ -120,7 +126,13 @@ function makeCtx(service, localeId = 'zh') {
     },
     inject: () => ({ dispose() {} }),
   }
-  return { ctx, slots }
+  return {
+    ctx,
+    slots,
+    registers,
+    setLocale: (id) => { active = id },
+    emitLocale: () => { for (const fn of listeners) fn() },
+  }
 }
 
 const value = { enabled: true, guardShell: true, guardProfile: true, announce: true, groups: [{ name: 'shop-prod', enabled: true, entries: [{ path: 'D:/shop/config/prod', kind: 'dir' }] }] }
@@ -201,8 +213,31 @@ const value = { enabled: true, guardShell: true, guardProfile: true, announce: t
   const noLocaleInjected = noLocaleCtx.slots.get('settings.section#dsh-protect-files').options.inject()
   check('an app that reports no locale defaults to English', noLocaleInjected.t('save') === 'Save', noLocaleInjected.t('save'))
 
-  // Dictionary parity: every shipped language carries exactly the same keys.
+  // Explanatory prose is deliberately bilingual only. Foreign translations of
+  // limitation and liability text can mislead, so every language other than
+  // Chinese resolves those paragraphs to the English wording, while the
+  // operational labels stay translated.
+  const explanatoryKeys = ['auditHint', 'disclaimer', 'note', 'noteInstall', 'risk', 'scope']
+  const enCtx = makeCtx(undefined, 'en')
+  captured = {}
+  loadClient(makeWindow(), requireFn).apply(enCtx.ctx)
+  const enNote = enCtx.slots.get('settings.section#dsh-protect-files').options.inject().t('note')
+  const enDisclaimer = enCtx.slots.get('settings.section#dsh-protect-files').options.inject().t('disclaimer')
+  for (const localeId of ['ja', 'es', 'fr', 'de', 'ru', 'pt']) {
+    const proseCtx = makeCtx(undefined, localeId)
+    captured = {}
+    loadClient(makeWindow(), requireFn).apply(proseCtx.ctx)
+    const prose = proseCtx.slots.get('settings.section#dsh-protect-files').options.inject()
+    check(`${localeId} shows the English explanatory note`, prose.t('note') === enNote, `${prose.t('note')?.slice(0, 40)}...`)
+    check(`${localeId} shows the English disclaimer`, prose.t('disclaimer') === enDisclaimer, `${prose.t('disclaimer')?.slice(0, 40)}...`)
+  }
+  check('Chinese keeps its own explanatory note', injected.t('note') !== enNote, `${injected.t('note')?.slice(0, 24)}...`)
+  check('Chinese keeps its own disclaimer', injected.t('disclaimer') !== enDisclaimer, `${injected.t('disclaimer')?.slice(0, 24)}...`)
+
+  // Dictionary parity: every language carries the same OPERATIONAL keys; only
+  // zh and en carry the explanatory ones.
   const dictIds = ['en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
+  const foreignIds = ['ja', 'es', 'fr', 'de', 'ru', 'pt']
   const keysOf = (id) => {
     const marker = `const ${id} = {`
     const start = source.indexOf(marker)
@@ -218,25 +253,36 @@ const value = { enabled: true, guardShell: true, guardProfile: true, announce: t
     return [...source.slice(start, end + 1).matchAll(/^ {6}([A-Za-z][A-Za-z0-9]*):/gm)].map(m => m[1]).sort()
   }
   const baseKeys = keysOf('en')
+  const operationalKeys = Array.isArray(baseKeys) ? baseKeys.filter(key => !explanatoryKeys.includes(key)) : []
+  const sameSet = (keys, expected) => Array.isArray(keys) && keys.length === expected.length && keys.every((key, index) => key === expected[index])
   check('client ships a dictionary for every DSH language', Array.isArray(baseKeys) && dictIds.every(id => keysOf(id) !== undefined), dictIds.filter(id => keysOf(id) === undefined).join(',') || `${baseKeys?.length ?? 0} keys`)
-  check('every dictionary carries the same key set', dictIds.every(id => {
-    const keys = keysOf(id)
-    return Array.isArray(keys) && keys.length === baseKeys.length && keys.every((key, index) => key === baseKeys[index])
-  }), dictIds.map(id => `${id}:${keysOf(id)?.length ?? 0}`).join(' '))
+  check('baseline languages carry all 41 keys', sameSet(keysOf('zh'), baseKeys) && sameSet(baseKeys, baseKeys), `en:${baseKeys?.length ?? 0} zh:${keysOf('zh')?.length ?? 0}`)
+  check('every language carries the same operational keys', foreignIds.every(id => sameSet(keysOf(id), operationalKeys)), foreignIds.map(id => `${id}:${keysOf(id)?.length ?? 0}`).join(' '))
+  check('explanatory keys are absent outside Chinese and English', foreignIds.every(id => {
+    const keys = keysOf(id) ?? []
+    return explanatoryKeys.every(key => !keys.includes(key))
+  }), `operational=${operationalKeys.length} explanatory=${explanatoryKeys.length}`)
 
-  // Metadata locale files: one per language, both fields filled.
+  // Metadata locale files: the card title is localised everywhere, but the
+  // long description ships only in Chinese and English — DSH falls the
+  // description back to English for every other language.
   const metaFiles = dictIds.map(id => join(here, '..', 'locale', `${id}.json`))
-  const metaOk = metaFiles.every((file) => {
-    try {
-      const parsed = JSON.parse(readFileSync(file, 'utf8'))
-      const meta = parsed?.meta
-      return typeof meta?.title === 'string' && meta.title.trim() !== ''
-        && typeof meta?.description === 'string' && meta.description.trim() !== ''
-    } catch {
-      return false
-    }
+  const readMeta = (file) => {
+    try { return JSON.parse(readFileSync(file, 'utf8'))?.meta } catch { return undefined }
+  }
+  const titlesOk = metaFiles.every((file) => {
+    const meta = readMeta(file)
+    return typeof meta?.title === 'string' && meta.title.trim() !== ''
   })
-  check('every language has a metadata locale file', metaOk, metaFiles.map(file => file.split(/[\\/]/u).pop()).join(','))
+  check('every language has a localised card title', titlesOk, metaFiles.map(file => file.split(/[\\/]/u).pop()).join(','))
+  const descOnlyBilingual = metaFiles.every((file, index) => {
+    const meta = readMeta(file)
+    if (meta === undefined) return false
+    const hasDescription = typeof meta.description === 'string' && meta.description.trim() !== ''
+    return dictIds[index] === 'en' || dictIds[index] === 'zh' ? hasDescription : !hasDescription
+  })
+  check('card description ships only in Chinese and English', descOnlyBilingual,
+    metaFiles.map((file, index) => `${dictIds[index]}:${readMeta(file)?.description === undefined ? 'none' : 'desc'}`).join(' '))
 }
 
 // 2. No configForms service at all.
@@ -329,6 +375,41 @@ const value = { enabled: true, guardShell: true, guardProfile: true, announce: t
   captured = {}
   loadClient(makeWindow(), requireFn)
   check('client module id matches the package name', captured.id === 'dsh-protect-files', String(captured.id))
+}
+
+// 6. Destructive controls need a second click.
+{
+  const plugin = loadClient(makeWindow(), requireFn)
+  const confirmStep = plugin?.__probe?.confirmStep
+  check('the delete rule is exposed for the probe', typeof confirmStep === 'function')
+  const first = confirmStep(null, 'group:0')
+  check('the first click only arms, it never deletes', first.run === false && first.armed === 'group:0', JSON.stringify(first))
+  const second = confirmStep('group:0', 'group:0')
+  check('a second click on the armed target deletes', second.run === true && second.armed === null, JSON.stringify(second))
+  const switched = confirmStep('group:0', 'entry:0:1')
+  check('clicking a different control re-arms instead of deleting', switched.run === false && switched.armed === 'entry:0:1', JSON.stringify(switched))
+  check('both delete controls route through the rule',
+    source.includes('requestDelete(`group:${index}`') && source.includes('requestDelete(`entry:${index}:${at}`'))
+  check('the row renders a confirmation pair while armed',
+    source.includes("t('deleteConfirm')") && source.includes("t('deleteCancel')"))
+}
+
+// 7. A language switch must re-project the settings row name.
+{
+  const switchCtx = makeCtx(undefined, 'zh')
+  captured = {}
+  loadClient(makeWindow(), requireFn).apply(switchCtx.ctx)
+  const labelAt = () => switchCtx.slots.get('settings.section#dsh-protect-files')?.options?.label?.()
+  check('settings row name starts in Chinese', labelAt() === '受保护路径', labelAt())
+  const registeredBefore = switchCtx.registers.count
+  switchCtx.setLocale('ru')
+  switchCtx.emitLocale()
+  check('settings row name follows an in-app language switch', labelAt() === 'Защищённые пути', labelAt())
+  check('the switch re-registers the row so the shell re-projects it',
+    switchCtx.registers.count > registeredBefore, `${registeredBefore} -> ${switchCtx.registers.count}`)
+  switchCtx.setLocale('de')
+  switchCtx.emitLocale()
+  check('a second switch keeps following the app language', labelAt() === 'Geschützte Pfade', labelAt())
 }
 
 console.log(`\n${failures === 0 ? 'ALL CLIENT CHECKS PASSED' : `${failures} CLIENT CHECK(S) FAILED`}`)

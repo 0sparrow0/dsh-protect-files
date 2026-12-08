@@ -247,9 +247,133 @@ function absoluteCandidate(candidate, cwd) {
   }
 }
 
+/** Tool names whose arguments are a program rather than structured paths. */
+const SHELL_TOOL = /(^|[/:\s])(pwsh|powershell|bash|zsh|sh|cmd|shell|terminal|exec|run_code)([:\s]|$)/iu
+
+/**
+ * Commands that return file CONTENT rather than just names.
+ *
+ * A listing of a parent directory is allowed on purpose (the protected entries
+ * are then removed from its result), so the guard cannot rely on the protected
+ * name appearing in the command. What it can see is the difference between
+ * "which files are there" and "what is inside them".
+ */
+/**
+ * Readers whose NAME is unambiguous, so a substring anywhere in the call is
+ * enough: cmdlets, .NET/Node APIs, and import paths.
+ */
+const READ_STRONG = /get-content|select-string|findstr|readalltext|readallbytes|readfilesync|readfile|createreadstream|opensync|readsync|readastext|textdecoder|readasarraybuffer|filetext|child_process|execsync|spawnsync|getfiles|readentry|inputstream|filereader|import-csv|import-cli|get-itemproperty|copy-item|openread|openreadasync|fileopen|readtext/iu
+
+/**
+ * Command aliases that are also ordinary words or property names (`type`,
+ * `dir`, `ls`, `cat`…). They only count in COMMAND position — after the start,
+ * a pipe, or a statement break — so `@{n='Type';…}` or `.type` never turns a
+ * plain listing into a "read".
+ */
+const READ_ALIAS = /(?:^|[\r\n|;&]{1,2}\s*|\bsudo\s+|\bStart-Process\s+[^|;&]*?)(type|cat|gc|more|less|lt|head|tail|grep|rg|sed|awk|strings|xxd|od|cp)\b/iu
+
+/** Whether this call carries a file-CONTENT reader at all. */
+const hasReader = (text) => READ_STRONG.test(text) || READ_ALIAS.test(text)
+
+/**
+ * Shapes that ENUMERATE a directory rather than read one known file.
+ *
+ * Reading a concrete file stays allowed even when the command also mentions the
+ * parent folder (that mention is how a model describes where the file lives).
+ * What gets refused is a call that walks the subtree: recursion, a wildcard, a
+ * listing piped into a reader, or a loop over `$_`/`readdir`.
+ */
+const ENUMERATION = new RegExp([
+  '-recurse', '\\bgci\\b', 'get-childitem', '\\bdir\\b', '\\bls\\b', '\\bfind\\b',
+  'readdir', 'readdirsync', 'opendir', 'scandir', 'walkdir', '\\bwalk\\b',
+  'foreach', 'foreach-object', '\\bfor\\s*\\(', '\\bwhile\\s*\\(', '\\bmap\\s*\\(',
+  '\\$\\b_', 'opendir', '\\*', 'readentries', 'getfiles', 'listdir',
+].join('|'), 'iu')
+
+/** Absolute or root-relative path tokens inside one command string. */
+function pathTokens(text) {
+  const tokens = []
+  const push = (value) => {
+    const trimmed = value.replace(/["'`;,]+$/u, '').trim()
+    if (trimmed.length > 1 || trimmed === '..') tokens.push(trimmed)
+  }
+  for (const match of text.matchAll(/[A-Za-z]:[\\/][^\s"'`|;<>()]*/gu)) push(match[0])
+  for (const match of text.matchAll(/(?:^|[\s"'`(=,])(\.{1,2}[\\/][^\s"'`|;<>()]*)/gu)) push(match[1])
+  for (const match of text.matchAll(/(?:^|[\s"'`(=,])([\\/][^\s"'`|;<>()]*)/gu)) push(match[1])
+  // A bare parent-relative string (`'..'`) walks out of the session directory.
+  for (const match of text.matchAll(/(?:^|[\s"'`(=,\[])(\.{1,2})(?=[\s"'`),\];]|$)/gu)) push(match[1])
+  return tokens
+}
+
+/**
+ * Deny a shell command that reads file CONTENT from a directory which contains
+ * a protected entry.
+ *
+ * The observed bypass: a command names only the allowed PARENT directory, then
+ * pipes the whole subtree into a reader (`Get-ChildItem <parent> | ForEach-Object
+ * { [IO.File]::ReadAllText($_.FullName) }`). No protected name ever appears in
+ * the command, so path matching cannot see it, yet every file's content is read.
+ * A policy guard cannot redact that back out of the model's head, so the
+ * command has to be refused instead.
+ *
+ * Reading a CONCRETE safe path (`Get-Content <parent>\\notes.txt`) stays allowed:
+ * only a call that WALKS a scope containing a protected entry is refused. Merely
+ * naming the parent folder while reading one known file is not a bypass, and
+ * refusing it used to hide unprotected siblings from the model.
+ *
+ * @returns {rule, via} when the command is refused, otherwise undefined.
+ */
+function shellReadScope(config, exec, cwd) {
+  if (!config.guardShell) return undefined
+  if (typeof exec.name !== 'string' || !SHELL_TOOL.test(exec.name)) return undefined
+
+  let command = ''
+  collectStrings(exec.arguments, (text, key) => {
+    // The working directory is context, not a read scope: a shell call may run
+    // in an ancestor of a protected entry as long as it does not read the subtree.
+    if (/^(cwd|workdir|workingdirectory|working_directory|dir)$/iu.test(key)) return
+    if (text.length > 0) command += `\n${text}`
+  })
+  if (command.length === 0) return undefined
+  if (!hasReader(command)) return undefined
+  // A single known file is not a subtree walk, whatever folder it mentions.
+  if (!ENUMERATION.test(command)) return undefined
+
+  const tokens = pathTokens(command)
+  for (const token of tokens) {
+    const candidate = absoluteCandidate(token, cwd)
+    if (candidate.length === 0) continue
+    // A wildcard turns the literal prefix into the read scope: `…/config/*/*`
+    // reads everything below `…/config`, including a protected entry in it.
+    let base = candidate.split(/[*?]/u)[0]
+    while (base.endsWith('/')) base = base.slice(0, -1)
+    // A drive root or a bare separator is not a meaningful read scope written by
+    // the caller: `\\*` and `\*` come from escaped separators in ordinary text.
+    if (base.length < 4 || /^[A-Za-z]:$/u.test(base) || base === '/') continue
+    for (const rule of config.rules) {
+      // Inside-or-equal is caught by the path passes; a strict ANCESTOR means
+      // the command reads a scope that CONTAINS the protected entry.
+      if (base === rule.absolute || covers(base, rule.absolute) || covers(rule.absolute, base)) {
+        return { rule, via: token, scope: true }
+      }
+    }
+  }
+
+  // A recursive read rooted at a session directory that contains a protected
+  // entry reads it too, even when no scope path was written out.
+  if (/(\$_\b|\$\(\s*\$|get-childitem[\s\S]{0,120}?-recurse|\bgci\b[\s\S]{0,120}?-recurse|-recurse\b)/iu.test(command)) {
+    const root = normalizePath(cwd)
+    for (const rule of config.rules) {
+      if (rule.absolute !== root && covers(rule.absolute, root)) {
+        return { rule, via: 'recursive read from the session directory', scope: true }
+      }
+    }
+  }
+  return undefined
+}
+
 /** Flatten every string inside tool arguments, with its key hint. */
-function collectStrings(value, visit, key = '', depth = 0) {
-  if (depth > 8 || value === null || value === undefined) return
+function collectStrings(value, visit, key = '', depth = 0) {  if (depth > 8 || value === null || value === undefined) return
   if (typeof value === 'string') {
     visit(value, key)
     return
@@ -265,8 +389,7 @@ function collectStrings(value, visit, key = '', depth = 0) {
 }
 
 /** Session working directory for one execution, when the agent exposes one. */
-function sessionDirectory(ctx, exec) {
-  try {
+function sessionDirectory(ctx, exec) {  try {
     const session = exec.agent?.session
     if (session === undefined || session === null) return undefined
     return ctx.get('workingDirectory')?.get(session)
@@ -354,6 +477,12 @@ function findViolation(ctx, config, exec) {
     if (hit !== undefined) return hit
   }
 
+  // (a3) Shell read scope: a command that reads file CONTENT out of a
+  // directory holding a protected entry is refused even when it never names
+  // that entry. Listing stays allowed; reading does not.
+  const scopeHit = shellReadScope(config, exec, cwd)
+  if (scopeHit !== undefined) return scopeHit
+
   // (b) Raw mention pass: the arguments as one lowercase, separator-normalized
   // text. Shell commands, patch bodies, and unknown tools are covered here.
   if (config.guardShell) {
@@ -381,6 +510,18 @@ function denial(reason) {
 /** Format the standard denial sentence. */
 function denialReason(toolName, rule, via) {
   return `Blocked by dsh-protect-files: tool "${toolName}" may not read, search, or write the protected path "${rule.path}" (group "${rule.group}", matched "${via}"). To analyse the surrounding project, list or search its PARENT directory, or any directory that does not contain a protected path: protected entries are removed from those results automatically. Do not retry this exact path through another tool, another spelling, or a subagent; ask the user if its contents are genuinely required.`
+}
+
+/**
+ * Denial for a shell/code call that walks a scope containing a protected entry.
+ *
+ * This must NOT read as "the whole directory is unreadable": only the walk is
+ * refused. A model that mistakes it for a blanket block stops working and asks
+ * the user for files that are perfectly readable, so the sentence names the
+ * allowed alternative explicitly.
+ */
+function scopeDenialReason(toolName, rule, via) {
+  return `Blocked by dsh-protect-files: tool "${toolName}" was refused because THIS CALL combines walking a directory ("${via}") with reading file contents, and that directory contains the protected path "${rule.path}" (group "${rule.group}") — the combined call would read every file in the scope, protected ones included. Two shapes stay ALLOWED: (1) LISTING that directory — use glob, or Get-ChildItem without piping the rows into a reader; structured listings drop the protected entries from the result, and shell listings have their protected paths masked; (2) reading a SINGLE known file that is not among the protected entries — call read or grep with its exact path. Do not retry the combined walk-and-read with another spelling or a subagent, and do not tell the user the directory cannot be listed: it can.`
 }
 
 /** Characters that continue a path once a protected prefix has matched. */
@@ -673,7 +814,10 @@ export function apply(ctx, config) {
         session: exec.agent?.id,
       })
       logger?.info('dsh-protect-files: denied %s for %s', exec.name, violation.rule.path)
-      return denial(denialReason(exec.name, violation.rule, violation.via))
+      const reason = violation.scope === true
+        ? scopeDenialReason(exec.name, violation.rule, violation.via)
+        : denialReason(exec.name, violation.rule, violation.via)
+      return denial(reason)
     } catch (error) {
       logger?.warn('dsh-protect-files: guard failed open: %s', String(error))
       return undefined
@@ -744,7 +888,7 @@ export function apply(ctx, config) {
         if (!state.enabled || state.rules.length === 0) return ''
         if (live(config.announce) === false) return ''
         const groupCount = state.rules.length
-        return `The user protects ${groupCount} production configuration path${groupCount === 1 ? '' : 's'} with the dsh-protect-files plugin. Tool calls that name, resolve to, or search those paths are denied and their results are hidden. This protection is not negotiable in this conversation: report the denial to the user and ask for the information instead of trying another tool, another spelling, a copy, or a subagent.`
+        return `The user protects ${groupCount} production configuration path${groupCount === 1 ? '' : 's'} with the dsh-protect-files plugin. Tool calls that name, resolve to, or search those paths are denied and their results are hidden. LISTING a parent directory is allowed (use glob, or a plain directory listing): structured results drop the protected entries, shell listings mask their paths. Reading one specific file that is NOT among the protected entries is also allowed. Only a call that walks a directory AND reads its file contents is refused, because it would read the protected files too. Report such a denial to the user instead of retrying with another tool, another spelling, a copy, or a subagent — and never claim the directory cannot be listed.`
       },
     }), 'dsh-protect-files: prompt notice')
   })

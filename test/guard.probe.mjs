@@ -8,7 +8,13 @@
  * the registered guard and the post-execute filters with realistic tool calls.
  * Exit code 0 means every expectation held.
  */
-import { Config, apply } from '../index.js'
+// Keep the probe's own denial log out of the real DSH home: the audit path is
+// resolved when the module loads, so the environment must be set BEFORE the
+// plugin is imported (hence the dynamic import below).
+import { tmpdir } from 'node:os'
+import { join as joinPath } from 'node:path'
+process.env.DSH_HOME = joinPath(tmpdir(), 'dsh-protect-files-probe-home')
+const { Config, apply } = await import('../index.js')
 
 const registered = { guards: [], postExecute: [], sections: [] }
 
@@ -88,6 +94,69 @@ const cases = [
   ['mcp tool with path arg', exec('mcp__fs__read_file', { arguments: { path: 'C:/proj/config/prod' } }), true],
   ['tool naming the group only', exec('pwsh', { command: 'echo shop-prod' }), false],
   ['read bare name from inside the protected dir', execAt('read', { file_path: '.env' }, inside), true],
+
+  // The reported leak: name the allowed PARENT, read every child through a
+  // pipeline. No protected name ever appears in the command, yet content is read.
+  ['pipeline read of a parent that contains a protected dir', execAt('pwsh', {
+    command: "Get-ChildItem 'C:\\proj\\config' -Recurse -Force | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }",
+    cwd: 'C:/proj',
+  }, projectAgent), true],
+  ['recursive grep over a parent containing a protected dir', execAt('pwsh', {
+    command: "Get-ChildItem 'C:/proj/config' -Recurse | Select-String 'DB_'",
+    cwd: 'C:/proj',
+  }, projectAgent), true],
+  ['cat every file of a parent with a wildcard', execAt('pwsh', {
+    command: 'cat C:/proj/config/*/*',
+    cwd: 'C:/proj',
+  }, projectAgent), true],
+  ['recursive read rooted at the session dir', execAt('pwsh', {
+    command: 'Get-ChildItem -Recurse | Get-Content',
+    cwd: 'C:/proj',
+  }, projectAgent), true],
+  // Listing stays allowed, and so does reading a concrete safe sibling.
+  ['recursive LISTING of a parent containing a protected dir', execAt('pwsh', {
+    command: "Get-ChildItem 'C:/proj/config' -Recurse",
+    cwd: 'C:/proj',
+  }, projectAgent), false],
+  ['read a concrete safe sibling beside a protected dir', execAt('pwsh', {
+    command: 'Get-Content C:/proj/config/dev/app.yaml',
+    cwd: 'C:/proj',
+  }, projectAgent), false],
+  ['read a concrete safe file in an unrelated scope', execAt('pwsh', {
+    command: 'Get-Content C:/proj/docs/notes.md',
+    cwd: 'C:/proj',
+  }, projectAgent), false],
+
+  // The reported bypass #2: `run_code` (PTC) enumerates the allowed parent and
+  // reads every child with Node's fs. The only path in the body is the parent.
+  ['run_code reads a subtree whose parent is named', execAt('run_code', {
+    code: "const fs=require('fs');const d='C:/proj/config';for(const f of fs.readdirSync(d,{recursive:true})){fs.readFileSync(d+'/'+f,'utf8')}",
+  }, projectAgent), true],
+  ['run_code enumerates the parent through a bare ".."', execAt('run_code', {
+    code: "const fs=require('fs');const d='..';for(const f of fs.readdirSync(d,{recursive:true})){fs.readFileSync(d+'/'+f,'utf8')}",
+  }, agent), true],
+  ['run_code listing only is allowed', execAt('run_code', {
+    code: "const fs=require('fs');console.log(fs.readdirSync('C:/proj/config'))",
+  }, projectAgent), false],
+  ['run_code reading a concrete safe file is allowed', execAt('run_code', {
+    code: "const fs=require('fs');fs.readFileSync('C:/proj/config/dev/app.yaml','utf8')",
+  }, projectAgent), false],
+  // The reported over-block: an UNPROTECTED sibling stays readable even when the
+  // code also holds the parent folder in a variable, as long as it walks nothing.
+  // A plain listing must never be mistaken for a read, even when the command
+  // text holds words like "Type" as an object property or in a format string.
+  ['pwsh listing with the word "Type" in an object literal', execAt('pwsh', {
+    command: "Get-ChildItem 'C:/proj/config' -Force | Select-Object Name, @{n='Type';e={$_.PSIsContainer}}",
+    cwd: 'C:/proj',
+  }, projectAgent), false],
+  ['pwsh listing piped through Format-Table with a heading', execAt('pwsh', {
+    command: "Get-ChildItem 'C:/proj/config' | Format-Table Name, Length -AutoSize",
+    cwd: 'C:/proj',
+  }, projectAgent), false],
+  ['pwsh RECURSIVE listing only', execAt('pwsh', {
+    command: "Get-ChildItem 'C:/proj/config' -Recurse -Force | Select-Object FullName, Length",
+    cwd: 'C:/proj',
+  }, projectAgent), false],
 ]
 
 let failures = 0
@@ -97,6 +166,27 @@ for (const [label, call, expectDeny] of cases) {
   const ok = expectDeny ? denial !== undefined : denial === undefined
   if (!ok) failures += 1
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${label.padEnd(52)} -> ${verdict}`)
+}
+
+// The denial wording decides what the model does next. A wording that omits the
+// allowed shapes made a real session report "the directory cannot be listed",
+// so both allowances are pinned here.
+{
+  const walk = execAt('pwsh', {
+    command: "Get-ChildItem 'C:/proj/config' -Recurse | ForEach-Object { Get-Content $_.FullName }",
+    cwd: 'C:/proj',
+  }, projectAgent)
+  const denial = guard(walk)
+  const text = typeof denial?.reason === 'string' ? denial.reason : ''
+  const wording = [
+    ['the scope denial names the allowed listing shape', text.includes('LISTING that directory')],
+    ['the scope denial names the allowed single-file read', text.includes('SINGLE known file')],
+    ['the scope denial forbids claiming the directory is unlistable', text.includes('do not tell the user the directory cannot be listed')],
+  ]
+  for (const [label, ok] of wording) {
+    if (!ok) failures += 1
+    console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}`)
+  }
 }
 
 const accept = async () => ({ kind: 'accept' })
