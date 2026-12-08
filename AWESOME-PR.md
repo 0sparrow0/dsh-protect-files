@@ -112,10 +112,11 @@ through MCP, browser automation or processes outside DSH are not covered. A list
 of a parent directory can still show the protected directory's name; its contents
 are never returned. The plugin never changes file permissions or encryption.
 
-The plugin's page text, settings labels, and package description all ship in every language
-DSH supports (zh, en, ja, es, fr, de, ru, pt), and an unrecognised app language falls back
-to English. The risks and limitations section and the full disclaimer are translated in all
-eight, so the caveats are never left behind by the translation.
+The plugin's settings labels and page text ship in every language DSH supports (zh, en, ja,
+es, fr, de, ru, pt), and an unrecognised app language falls back to English. The explanatory
+blocks — scope, risks and limitations, disclaimer — are deliberately Chinese and English
+only: every other language shows the English wording, because a mistranslated limitation or
+disclaimer would mislead the reader.
 
 ### Verification
 

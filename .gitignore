@@ -1,1 +1,4 @@
-﻿.git.broken/
+.git.broken/
+.backup/
+.private/
+*.tgz

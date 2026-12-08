@@ -18,8 +18,8 @@ dsh-protect-files/
 ├── cordis.patch.yml      # inserts the plugin row
 ├── locale/en.json        # card title + description (scope, risk, disclaimer)
 ├── locale/zh.json
-├── locale/ja.json        # one file per DSH language; the Host discovers
-├── locale/es.json        #   every <lang>.json sitting beside en.json
+├── locale/ja.json        # card TITLE only; the description falls back to
+├── locale/es.json        #   English, so the explanatory prose stays bilingual
 ├── locale/fr.json
 ├── locale/de.json
 ├── locale/ru.json
@@ -194,7 +194,9 @@ Add that https URL in the DSH plugin market (Discover tab or index settings). It
 - [ ] `private` 已移除（走 npm 时）/ `private` removed for npm
 - [ ] `files` 覆盖全部运行时文件，`npm pack --dry-run` 已核对 / verified by pack
 - [ ] 图标为自有作品、`< 256 KiB`、可解码 / original artwork, decodable
-- [ ] `locale/*.json` 的 title/description 与实际功能一致，且**包含风险与免责声明**，覆盖 DSH 全部八种语言（en/zh/ja/es/fr/de/ru/pt，文件名即语言 id）/ includes risk + disclaimer, covering all eight DSH languages (en/zh/ja/es/fr/de/ru/pt, the filename is the language id)
+- [ ] `locale/*.json` 的 title 覆盖 DSH 八种语言（en/zh/ja/es/fr/de/ru/pt，文件名即语言 id）；**description 只允许 en/zh**，其余语言必须留空以便回落到英文 / the title covers all eight DSH languages (en/zh/ja/es/fr/de/ru/pt, the filename is the language id); **description must exist only for en/zh** — leave it out elsewhere so it falls back to English
 - [ ] `LICENSE` 存在且与 `package.json` 的 `license` 一致 / matches manifest
 - [ ] README 中英双语，写清策略级防护、已知局限、免责声明 / bilingual, states limits and disclaimer
+- [ ] **无本地路径与内部标识**：跑 `test/privacy.probe.mjs`，它扫描全部文件，发现真实盘符路径、个人邮箱、令牌前缀或内部项目名即失败 / **no local paths or internal identifiers**: run `test/privacy.probe.mjs`; it fails on a real drive path, a personal email, a token prefix, or an internal project name
+  - 私有名称放在 gitignore 的 `.private/privacy-denylist.json`（`{ "patterns": [{ "source": "…", "flags": "i" }] }`），不要写进仓库 / keep private names in the gitignored `.private/privacy-denylist.json`, never in the repository
 - [ ] 三个探针全绿 / all three probes green
